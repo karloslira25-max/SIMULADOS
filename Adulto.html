@@ -841,6 +841,18 @@
       cursor: pointer;
     }
 
+    .question-card.brush-mode [data-hl-target],
+    .question-card.brush-mode .option-item {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .question-card.brush-mode [data-hl-target] {
+      cursor: text;
+    }
+
     /* ECG Box for Arrhythmia Questions */
     .ecg-box {
       margin-bottom: 16px;
@@ -2083,6 +2095,7 @@
               const mark = document.createElement('mark');
               mark.className = 'user-hl';
               mark.style.backgroundColor = hl.color;
+              mark.setAttribute('data-color', hl.color);
               mark.setAttribute('data-hl-id', hl.id);
               mark.setAttribute('data-qid', qId);
               mark.title = 'Toque ou clique para remover este grifo';
@@ -2106,6 +2119,9 @@
         activeBrushByQuestion[qId] = null;
       } else {
         activeBrushByQuestion[qId] = color;
+        const sel = window.getSelection();
+        if (sel) sel.removeAllRanges();
+        hideHighlightPopover();
       }
       updateBrushSwatchesUI(qId);
     }
@@ -2114,6 +2130,7 @@
       const activeColor = activeBrushByQuestion[qId] || null;
       const card = document.getElementById(`q-card-${qId}`);
       if (!card) return;
+      card.classList.toggle('brush-mode', Boolean(activeColor));
       card.querySelectorAll('.hl-swatch').forEach(sw => {
         sw.classList.toggle('active', sw.getAttribute('data-color') === activeColor);
       });
@@ -2133,18 +2150,305 @@
       refreshSingleCard(qId);
     }
 
-    // Click/tap on existing <mark> removes it individually
+    // Click/tap on existing <mark> removes it individually (when brush is not active)
     document.addEventListener('click', (e) => {
       const mark = e.target.closest('mark.user-hl');
       if (mark) {
-        e.stopPropagation();
         const qId = Number(mark.getAttribute('data-qid'));
+        if (qId && activeBrushByQuestion[qId]) return;
+        e.stopPropagation();
         const hlId = mark.getAttribute('data-hl-id');
         if (qId && hlId) {
           removeSingleHighlight(qId, hlId);
         }
       }
     });
+
+    // =========================================================================
+    // PINCEL CONTÍNUO DE MARCA-TEXTO PARA TABLET / TOUCH / STYLUS / MOUSE
+    // =========================================================================
+    let activeBrushStroke = null; // { qId, color, pointerId, lastX, lastY, touchedZones: Set }
+
+    function getCaretNodeAndOffsetAtPoint(x, y) {
+      if (document.caretRangeFromPoint) {
+        const range = document.caretRangeFromPoint(x, y);
+        if (range && range.startContainer) {
+          return { node: range.startContainer, offset: range.startOffset };
+        }
+      } else if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(x, y);
+        if (pos && pos.offsetNode) {
+          return { node: pos.offsetNode, offset: pos.offset };
+        }
+      }
+      return null;
+    }
+
+    function paintWordAtPoint(x, y, stroke) {
+      const elAtPoint = document.elementFromPoint(x, y);
+      if (!elAtPoint) return;
+
+      let hlZone = elAtPoint.closest(`[data-qid="${stroke.qId}"][data-hl-target]`);
+      if (!hlZone) {
+        const optItem = elAtPoint.closest('.option-item');
+        if (optItem) {
+          const candidate = optItem.querySelector(`[data-qid="${stroke.qId}"][data-hl-target]`);
+          if (candidate) {
+            const r = candidate.getBoundingClientRect();
+            if (y >= r.top - 6 && y <= r.bottom + 6 && x >= r.left - 8 && x <= r.right + 8) {
+              hlZone = candidate;
+            }
+          }
+        }
+      }
+      if (!hlZone) return;
+
+      const caret = getCaretNodeAndOffsetAtPoint(x, y);
+      if (!caret || !caret.node || caret.node.nodeType !== Node.TEXT_NODE) return;
+
+      const textNode = caret.node;
+      if (!hlZone.contains(textNode)) return;
+
+      const existingMark = textNode.parentElement ? textNode.parentElement.closest('mark.user-hl') : null;
+      if (existingMark) {
+        if (existingMark.getAttribute('data-color') !== stroke.color) {
+          existingMark.style.backgroundColor = stroke.color;
+          existingMark.setAttribute('data-color', stroke.color);
+          stroke.touchedZones.add(hlZone);
+        }
+        return;
+      }
+
+      const str = textNode.nodeValue || '';
+      if (!str.trim()) return;
+
+      let idx = caret.offset;
+      if (idx >= str.length) idx = str.length - 1;
+      if (idx < 0) return;
+
+      if (/\s/.test(str[idx])) {
+        if (idx > 0 && !/\s/.test(str[idx - 1])) {
+          idx = idx - 1;
+        } else if (idx + 1 < str.length && !/\s/.test(str[idx + 1])) {
+          idx = idx + 1;
+        } else {
+          return;
+        }
+      }
+
+      let start = idx;
+      let end = idx + 1;
+      while (start > 0 && !/\s/.test(str[start - 1])) start--;
+      while (end < str.length && !/\s/.test(str[end])) end++;
+
+      const wordText = str.slice(start, end);
+      if (!wordText || !wordText.trim()) return;
+
+      const wordRange = document.createRange();
+      wordRange.setStart(textNode, start);
+      wordRange.setEnd(textNode, end);
+
+      const rect = wordRange.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      if (x < rect.left - 10 || x > rect.right + 10 || y < rect.top - 8 || y > rect.bottom + 8) {
+        return;
+      }
+
+      const mark = document.createElement('mark');
+      mark.className = 'user-hl';
+      mark.style.backgroundColor = stroke.color;
+      mark.setAttribute('data-color', stroke.color);
+      mark.setAttribute('data-qid', stroke.qId);
+      mark.setAttribute('data-hl-id', 'hl_live_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      mark.title = 'Toque ou clique para remover este grifo';
+
+      try {
+        wordRange.surroundContents(mark);
+        stroke.touchedZones.add(hlZone);
+      } catch (e) {
+        // Ignore non-wrappable edge node
+      }
+    }
+
+    function paintAlongSegment(x0, y0, x1, y1, stroke) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.ceil(dist / 8));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        paintWordAtPoint(x0 + dx * t, y0 + dy * t, stroke);
+      }
+    }
+
+    function mergeAndPersistZoneHighlights(qId, hlZone) {
+      const targetKey = hlZone.getAttribute('data-hl-target');
+      if (!targetKey) return;
+
+      // Merge adjacent <mark.user-hl> of same color separated only by spaces
+      let merged = true;
+      while (merged) {
+        merged = false;
+        const marks = Array.from(hlZone.querySelectorAll('mark.user-hl'));
+        for (let i = 0; i < marks.length - 1; i++) {
+          const m1 = marks[i];
+          const m2 = marks[i + 1];
+          if (m1.parentNode === m2.parentNode && m1.getAttribute('data-color') === m2.getAttribute('data-color')) {
+            const between = m1.nextSibling;
+            if (between === m2) {
+              while (m2.firstChild) m1.appendChild(m2.firstChild);
+              m2.remove();
+              merged = true;
+              break;
+            } else if (between && between.nodeType === Node.TEXT_NODE && /^[\s]+$/.test(between.nodeValue) && between.nextSibling === m2) {
+              m1.appendChild(between);
+              while (m2.firstChild) m1.appendChild(m2.firstChild);
+              m2.remove();
+              merged = true;
+              break;
+            }
+          }
+        }
+      }
+
+      // Rebuild persisted records for (qId, targetKey) from current DOM marks
+      const fullText = hlZone.textContent || '';
+      const newRecords = [];
+      const domMarks = Array.from(hlZone.querySelectorAll('mark.user-hl'));
+
+      domMarks.forEach(mark => {
+        const clean = (mark.textContent || '').trim();
+        if (!clean) return;
+        const color = mark.getAttribute('data-color') || '#fef08a';
+
+        const preRange = document.createRange();
+        preRange.selectNodeContents(hlZone);
+        preRange.setEndBefore(mark);
+        const beforeLen = preRange.toString().length;
+
+        let occ = 0;
+        let searchIdx = 0;
+        let count = 0;
+        while ((searchIdx = fullText.indexOf(clean, searchIdx)) !== -1) {
+          if (Math.abs(searchIdx - beforeLen) <= 3) {
+            occ = count;
+            break;
+          }
+          count++;
+          searchIdx += clean.length;
+        }
+
+        newRecords.push({
+          id: mark.getAttribute('data-hl-id') || ('hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          target: targetKey,
+          text: clean,
+          color: color,
+          occurrence: occ
+        });
+      });
+
+      const otherRecords = (progress.highlights[qId] || []).filter(h => h.target !== targetKey);
+      const combined = [...otherRecords, ...newRecords];
+      if (combined.length) {
+        progress.highlights[qId] = combined;
+      } else {
+        delete progress.highlights[qId];
+      }
+    }
+
+    function finishActiveBrushStroke() {
+      if (!activeBrushStroke) return;
+      const stroke = activeBrushStroke;
+      activeBrushStroke = null;
+
+      if (stroke.touchedZones.size > 0) {
+        stroke.touchedZones.forEach(zone => {
+          mergeAndPersistZoneHighlights(stroke.qId, zone);
+        });
+        saveProgress(true);
+        refreshSingleCard(stroke.qId);
+      }
+    }
+
+    function startBrushStrokeIfApplicable(e, clientX, clientY, pointerId) {
+      if (e.target && e.target.closest('.q-header, .scissor-btn, .note-drawer, .ecg-box, button, textarea, input')) {
+        return false;
+      }
+      const card = e.target && e.target.closest ? e.target.closest('.question-card') : null;
+      if (!card) return false;
+      const qId = Number(card.id.replace('q-card-', ''));
+      const activeColor = activeBrushByQuestion[qId];
+      if (!qId || !activeColor) return false;
+
+      const inTarget = e.target.closest('[data-hl-target]') || e.target.closest('.option-item');
+      if (!inTarget) return false;
+
+      if (e.cancelable) e.preventDefault();
+      const sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+      hideHighlightPopover();
+
+      activeBrushStroke = {
+        qId,
+        color: activeColor,
+        pointerId,
+        lastX: clientX,
+        lastY: clientY,
+        touchedZones: new Set()
+      };
+      paintWordAtPoint(clientX, clientY, activeBrushStroke);
+      return true;
+    }
+
+    if (window.PointerEvent) {
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        startBrushStrokeIfApplicable(e, e.clientX, e.clientY, e.pointerId);
+      }, { passive: false });
+
+      document.addEventListener('pointermove', (e) => {
+        if (!activeBrushStroke || e.pointerId !== activeBrushStroke.pointerId) return;
+        if (e.cancelable) e.preventDefault();
+        paintAlongSegment(activeBrushStroke.lastX, activeBrushStroke.lastY, e.clientX, e.clientY, activeBrushStroke);
+        activeBrushStroke.lastX = e.clientX;
+        activeBrushStroke.lastY = e.clientY;
+      }, { passive: false });
+
+      document.addEventListener('pointerup', (e) => {
+        if (activeBrushStroke && e.pointerId === activeBrushStroke.pointerId) {
+          finishActiveBrushStroke();
+        }
+      });
+
+      document.addEventListener('pointercancel', (e) => {
+        if (activeBrushStroke && e.pointerId === activeBrushStroke.pointerId) {
+          finishActiveBrushStroke();
+        }
+      });
+    } else {
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        startBrushStrokeIfApplicable(e, t.clientX, t.clientY, 'touch');
+      }, { passive: false });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!activeBrushStroke || !e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        if (e.cancelable) e.preventDefault();
+        paintAlongSegment(activeBrushStroke.lastX, activeBrushStroke.lastY, t.clientX, t.clientY, activeBrushStroke);
+        activeBrushStroke.lastX = t.clientX;
+        activeBrushStroke.lastY = t.clientY;
+      }, { passive: false });
+
+      document.addEventListener('touchend', () => {
+        if (activeBrushStroke) finishActiveBrushStroke();
+      });
+
+      document.addEventListener('touchcancel', () => {
+        if (activeBrushStroke) finishActiveBrushStroke();
+      });
+    }
 
     function commitHighlightRecord(qId, targetKey, selectedText, color, containerEl) {
       const clean = selectedText.trim();
@@ -2154,7 +2458,6 @@
       // Count occurrence inside containerEl plain text
       const fullText = containerEl.textContent || '';
       let occ = 0;
-      let pos = fullText.indexOf(clean);
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0) {
         const preRange = document.createRange();
@@ -2200,6 +2503,10 @@
     }
 
     function evaluateTextSelection() {
+      if (activeBrushStroke) {
+        hideHighlightPopover();
+        return;
+      }
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
         hideHighlightPopover();
@@ -2231,7 +2538,7 @@
       const targetKey = hlZone.getAttribute('data-hl-target');
       const activeBrush = activeBrushByQuestion[qId];
 
-      // Touch/Desktop Active Brush Mode: immediately highlight on release!
+      // Active Brush Mode: immediately highlight on release if selection occurred
       if (activeBrush) {
         commitHighlightRecord(qId, targetKey, text, activeBrush, hlZone);
         return;
@@ -2252,14 +2559,17 @@
 
     let selDebounce = null;
     document.addEventListener('mouseup', () => {
+      if (activeBrushStroke) return;
       clearTimeout(selDebounce);
       selDebounce = setTimeout(evaluateTextSelection, 40);
     });
     document.addEventListener('touchend', () => {
+      if (activeBrushStroke) return;
       clearTimeout(selDebounce);
       selDebounce = setTimeout(evaluateTextSelection, 130);
     });
     document.addEventListener('selectionchange', () => {
+      if (activeBrushStroke) return;
       clearTimeout(selDebounce);
       selDebounce = setTimeout(evaluateTextSelection, 140);
     });
@@ -2268,6 +2578,7 @@
     // INTERAÇÕES NA QUESTÃO (RESPONDER, TESOURA, FAVORITAR, ANOTAÇÃO, REFAZER)
     // =========================================================================
     function handleSelectOption(qId, origLetter) {
+      if (activeBrushByQuestion[qId]) return;
       const q = getQuestionById(qId);
       if (!q) return;
 
@@ -2413,6 +2724,7 @@
       const isFav = Boolean(progress.favorites[q.id]);
       const noteVal = progress.notes[q.id] || '';
       const activeBrush = activeBrushByQuestion[q.id] || null;
+      card.classList.toggle('brush-mode', Boolean(activeBrush));
       const elimMap = progress.eliminated[q.id] || {};
 
       const orderedLetters = optionOrderMap[q.id] || q.options.map(o => o.letter);
@@ -3128,4 +3440,4 @@
   </script>
 </body>
 </html>
-Analisando
+Formatting study material files
