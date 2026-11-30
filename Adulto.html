@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>SIMULADO SAÚDE DO ADULTO N2 &amp; (224 Questões)</title>
+  <title>Simulado Consolidado — Pneumologia, Cardiologia, Gastroenterologia &amp; Saúde do Adulto (224 Questões)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1364,6 +1364,47 @@
       background: var(--bg-subtle);
     }
 
+    /* Fullscreen Mode (Hides Top Chrome + Browser Fullscreen) */
+    body.fullscreen-mode .top-chrome {
+      display: none;
+    }
+
+    body.fullscreen-mode .main-container {
+      padding-top: 14px;
+    }
+
+    .floating-exit-fs {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 65;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0.88;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .floating-exit-fs:hover {
+      opacity: 1;
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    body.fullscreen-mode .floating-exit-fs {
+      display: inline-flex;
+    }
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -1376,6 +1417,12 @@
   </style>
 </head>
 <body>
+
+  <!-- Floating Exit Fullscreen Button -->
+  <button type="button" class="floating-exit-fs" id="exit-fullscreen-btn" onclick="toggleFullscreenMode()" title="Sair do Modo Tela Cheia (Esc)">
+    <svg class="icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+    <span>Sair da Tela Cheia</span>
+  </button>
 
   <!-- Top Chrome (2 Compact Tiers) -->
   <header class="top-chrome">
@@ -1475,6 +1522,14 @@
                 <span id="font-scale-label" style="font-size:11px;min-width:34px;text-align:center;">100%</span>
                 <button type="button" class="font-btn" onclick="changeFontScale(0.08)">A+</button>
               </div>
+            </div>
+            <div class="pop-row">
+              <span>Modo Tela Cheia</span>
+              <button type="button" class="switch-btn" id="sw-fullscreen" onclick="toggleFullscreenMode()"></button>
+            </div>
+            <div class="pop-row">
+              <span>Mostrar todas as respostas</span>
+              <button type="button" class="switch-btn" id="sw-show-answers" onclick="toggleShowAllAnswers()"></button>
             </div>
             <div class="pop-row">
               <span>Modo Foco (1 por tela)</span>
@@ -1670,6 +1725,9 @@
     let fileFilter = null;
     let bancaFilter = null;
     let searchQuery = '';
+    let showAllAnswers = false;
+    let fullscreenMode = false;
+    let nativeFullscreenUsed = false;
     let focusMode = false;
     let focusIndex = 0;
     let shuffleQuestions = false;
@@ -1907,6 +1965,62 @@
         renderAnalysis();
       }
     }
+
+    function toggleShowAllAnswers() {
+      showAllAnswers = !showAllAnswers;
+      document.getElementById('sw-show-answers').classList.toggle('on', showAllAnswers);
+      renderQuestionsList();
+    }
+
+    function setFullscreenState(active) {
+      fullscreenMode = active;
+      document.body.classList.toggle('fullscreen-mode', fullscreenMode);
+      const sw = document.getElementById('sw-fullscreen');
+      if (sw) sw.classList.toggle('on', fullscreenMode);
+    }
+
+    function toggleFullscreenMode() {
+      const next = !fullscreenMode;
+      setFullscreenState(next);
+      document.getElementById('options-popover').classList.remove('open');
+
+      if (next) {
+        const docEl = document.documentElement;
+        const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+        if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          try {
+            const p = reqFs.call(docEl);
+            if (p && typeof p.then === 'function') {
+              p.then(() => { nativeFullscreenUsed = true; }).catch(() => { nativeFullscreenUsed = false; });
+            } else {
+              nativeFullscreenUsed = true;
+            }
+          } catch (e) {
+            nativeFullscreenUsed = false;
+          }
+        }
+      } else {
+        nativeFullscreenUsed = false;
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement)) {
+          try {
+            const p = exitFs.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (e) {}
+        }
+      }
+    }
+
+    function onNativeFullscreenChange() {
+      const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isNativeFs && nativeFullscreenUsed) {
+        nativeFullscreenUsed = false;
+        setFullscreenState(false);
+      }
+    }
+
+    document.addEventListener('fullscreenchange', onNativeFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onNativeFullscreenChange);
 
     function toggleFocusMode() {
       focusMode = !focusMode;
@@ -2578,7 +2692,7 @@
     // INTERAÇÕES NA QUESTÃO (RESPONDER, TESOURA, FAVORITAR, ANOTAÇÃO, REFAZER)
     // =========================================================================
     function handleSelectOption(qId, origLetter) {
-      if (activeBrushByQuestion[qId]) return;
+      if (activeBrushByQuestion[qId] || showAllAnswers) return;
       const q = getQuestionById(qId);
       if (!q) return;
 
@@ -2720,7 +2834,7 @@
     function populateQuestionCard(card, q) {
       const isProva = mode === 'prova';
       const chosenOrig = isProva ? progress.examAnswers[q.id] : progress.answers[q.id];
-      const isRevealed = isProva ? examSubmitted : Boolean(chosenOrig);
+      const isRevealed = showAllAnswers || (isProva ? examSubmitted : Boolean(chosenOrig));
       const isFav = Boolean(progress.favorites[q.id]);
       const noteVal = progress.notes[q.id] || '';
       const activeBrush = activeBrushByQuestion[q.id] || null;
@@ -2830,7 +2944,7 @@
               <svg class="icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             </button>
 
-            ${(!isProva && isRevealed) ? `
+            ${(!isProva && Boolean(chosenOrig)) ? `
               <button type="button" class="ctx-btn" onclick="redoQuestion(${q.id})" title="Refazer questão">
                 <svg class="icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                 <span>Refazer</span>
@@ -3093,9 +3207,18 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
       if (e.key === 'Escape') {
-        if (activeModalCase !== null) closeECGModal();
-        toggleMapDrawer(false);
+        if (activeModalCase !== null) {
+          closeECGModal();
+          return;
+        }
+        if (document.getElementById('map-drawer').classList.contains('open')) {
+          toggleMapDrawer(false);
+          return;
+        }
         hideHighlightPopover();
+        if (fullscreenMode) {
+          toggleFullscreenMode();
+        }
         return;
       }
 
@@ -3440,4 +3563,4 @@
   </script>
 </body>
 </html>
-Fixing assessment score data replacement
+Ensuring robust fullscreen mode compatibility across devices
