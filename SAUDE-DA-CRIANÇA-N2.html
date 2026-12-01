@@ -1,8 +1,5 @@
 
 
-
-Ícone do app HTML
-simulado_saude_da_crianca_consolidado_cloud
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -87,31 +84,57 @@ simulado_saude_da_crianca_consolidado_cloud
     }
 
     body.fullscreen-mode .top-chrome,
-    body.fullscreen-mode .materia-bar {
+    body.fullscreen-mode .materia-bar,
+    body.fullscreen-mode .context-banner,
+    body.fullscreen-mode .shortcut-hint,
+    body.fullscreen-mode #analysis-panel {
       display: none !important;
+    }
+
+    body.fullscreen-mode .main-container {
+      margin-top: 14px;
     }
 
     #exit-fullscreen-btn {
       display: none;
       position: fixed;
-      top: 14px;
+      bottom: 14px;
       right: 14px;
       z-index: 60;
       background: var(--bg-surface);
-      color: var(--text-primary);
+      color: var(--text-secondary);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      box-shadow: var(--shadow-md);
+      opacity: 0.42;
+      box-shadow: var(--shadow-sm);
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      transition: opacity 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    #exit-fullscreen-btn:hover,
+    #exit-fullscreen-btn:focus {
+      opacity: 1;
+      color: var(--text-primary);
+      border-color: var(--accent);
     }
 
     body.fullscreen-mode #exit-fullscreen-btn {
       display: inline-flex;
+    }
+
+    .reveal-only-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(29, 78, 216, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
     .header-row-1 {
@@ -938,22 +961,12 @@ simulado_saude_da_crianca_consolidado_cloud
       box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
-    .brush-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-radius: 8px;
-      padding: 6px 12px;
-      margin-bottom: 12px;
-    }
-
-    .question-card.brush-mode .brush-banner {
-      display: flex;
+    .question-card.brush-mode .q-stem,
+    .question-card.brush-mode .opt-text {
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+      cursor: crosshair;
     }
 
     .q-header {
@@ -1514,7 +1527,12 @@ simulado_saude_da_crianca_consolidado_cloud
           Mapa
         </button>
 
-        <button class="icon-btn" onclick="toggleFullscreenMode()" title="Tela cheia">
+        <button id="btn-reveal-all-top" class="icon-btn" onclick="toggleShowAllAnswers()" title="Mostrar ou ocultar gabaritos sem alterar seu historico salvo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Gabaritos
+        </button>
+
+        <button class="icon-btn" onclick="toggleFullscreenMode()" title="Tela cheia sem distracao">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
           Tela Cheia
         </button>
@@ -1533,7 +1551,7 @@ simulado_saude_da_crianca_consolidado_cloud
             <button id="bank-trigger-btn" class="bank-trigger-btn" onclick="toggleBankMenu(event)" title="Selecionar um ou vários bancos de questões">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
               <span id="bank-trigger-label">Bancos: Todos</span>
-              <span id="bank-count-badge" class="bank-count-badge">263</span>
+              <span id="bank-count-badge" class="bank-count-badge">303</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
 
@@ -1654,7 +1672,7 @@ simulado_saude_da_crianca_consolidado_cloud
   <!-- Main Content -->
   <main class="main-container">
     <div class="context-banner">
-      <span id="visible-summary-text">Exibindo 263 questoes</span>
+      <span id="visible-summary-text">Exibindo 303 questoes</span>
       <div id="active-banks-chips" class="active-banks-chips"></div>
     </div>
 
@@ -1726,7 +1744,7 @@ simulado_saude_da_crianca_consolidado_cloud
     <div class="user-modal-box" onclick="event.stopPropagation()">
       <h3 style="font-size:16px;font-weight:600;margin-bottom:6px">Identificacao do Estudante</h3>
       <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px">Informe seu nome, e-mail ou matricula para isolar suas respostas, grifos e anotacoes no armazenamento local e na nuvem.</p>
-      <input id="user-id-input" class="search-input" style="padding-left:12px;margin-bottom:14px" type="text" placeholder="Ex: joao.silva ou 20261045" />
+      <input id="user-id-input" class="search-input" style="padding-left:12px;margin-bottom:14px" type="text" placeholder="Ex: joao.silva ou 20261045" onkeydown="if(event.key==='Enter'){event.preventDefault();saveUserId();}" />
       <div style="display:flex;justify-content:flex-end;gap:8px">
         <button class="icon-btn" onclick="closeUserModal()">Cancelar</button>
         <button class="primary-btn" onclick="saveUserId()">Confirmar</button>
@@ -1745,7 +1763,8 @@ simulado_saude_da_crianca_consolidado_cloud
 
     const BANK_OPTIONS = [
       'Bancos N2- SdC',
-      'BANCO - Questões de Residência'
+      'BANCO - Questões de Residência',
+      'Simulado Transcrição'
     ];
 
     const RAW_QUESTIONS = [
@@ -6842,6 +6861,766 @@ simulado_saude_da_crianca_consolidado_cloud
     ],
     "correct": 0,
     "explanation": "GABARITO: ALTERNATIVA A.\n\nHá duas fontes possíveis: Lei de Trânsito (atualizada em 2021) e SBP.\n\nLEI DE TRÂNSITO: Até 10 anos no banco traseiro; bebê conforto virado para trás até geralmente 1 ano ou 13 kg; cadeirinha virada para frente com cinto próprio até geralmente 4 anos ou 18 kg; booster até 1,45 m; cinto de 3 pontos acima de 7,5 a 10 anos com 1,45 m.\n\nSBP: Até 13 anos no banco traseiro; bebê conforto no mínimo até 2 anos (no banco do meio); cadeirinha dos 2 anos até limite do fabricante (18-22 kg, 3-7 anos); booster até 1,45 m; cinto de 3 pontos com 1,45 m e 36 kg.\n\nAos 10 meses e 9 kg, Márcia deve ser transportada em bebê conforto.\n\nAlt. A: Correta.\n\nAlt. B: Incorreta, o bebê conforto deve estar de costas para o painel.\n\nAlt. C: Incorreta, deve ser colocado no banco traseiro.\n\nAlt. D: Incorreta, deve ser colocado no banco traseiro.\n\nAlt. E: Incorreta, o assento elevatório (booster) é destinado a crianças maiores."
+  },
+  {
+    "id": "TRANS-01",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Alimentação Infantil",
+    "assunto": "Alimentação Infantil e Suplementação",
+    "banca": "Simulado Transcrição",
+    "stem": "Lactente nascido prematuro com idade gestacional de 31 semanas e peso ao nascer de 1.350 g comparece à consulta de puericultura aos 4 meses de idade cronológica, pesando atualmente 5,0 kg e em aleitamento materno exclusivo. Considerando as diretrizes da Sociedade Brasileira de Pediatria (SBP) para suplementação profilática de ferro e as concentrações comerciais disponíveis (Sulfato ferroso = 1 mg/gota; Neutrofer/Dexfer 50 mg = 2,5 mg/gota), assinale a alternativa correta quanto à prescrição e orientação materna:",
+    "options": [
+      "Enquadra-se na faixa de 3 mg/kg/dia pelo peso de nascimento, calculada sobre o peso atual (15 mg/dia), correspondendo a 15 gotas/dia de sulfato ferroso ou 6 gotas/dia de Dexfer 50 mg, administradas longe das mamadas e nunca pingadas diretamente na boca.",
+      "Enquadra-se na faixa de 2 mg/kg/dia pelo peso atual (10 mg/dia), correspondendo a 10 gotas/dia de sulfato ferroso, devendo ser pingado diretamente na boca imediatamente após a mamada para reduzir irritação gástrica.",
+      "Deve receber dose fixa de 10 a 12,5 mg/dia em dois ciclos de 3 meses intercalados por 3 meses de pausa, iniciando somente aos 6 meses de idade corrigida.",
+      "Enquadra-se na faixa de 4 mg/kg/dia pelo peso de nascimento (20 mg/dia), mantendo essa mesma dose por quilo de peso até completar 24 meses de idade cronológica."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Prematuros iniciam ferro aos 30 dias até 24 meses; o enquadramento da dose baseia-se no peso ao nascer (1 a 1,5 kg = 3 mg/kg/dia), mas o cálculo diário utiliza o peso atual (3 × 5 kg = 15 mg/dia). Sulfato ferroso = 1 mg/gota (15 gotas); Neutrofer/Dexfer 50 mg = 2,5 mg/gota (6 gotas). Deve ser ofertado longe do leite (o cálcio inibe a absorção) e nunca pingado diretamente na boca."
+  },
+  {
+    "id": "TRANS-02",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Alimentação Infantil",
+    "assunto": "Alimentação Infantil e Suplementação",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre o esquema atual de suplementação profilática de ferro para lactentes nascidos a termo, com peso ≥ 2.500 g, adequados para a idade gestacional (AIG) e em aleitamento materno exclusivo, assinale a alternativa correta:",
+    "options": [
+      "Inicia-se aos 30 dias de vida na dose de 2 mg/kg/dia de forma contínua até os 24 meses de idade.",
+      "Inicia-se aos 6 meses de vida na dose de 10 a 12,5 mg/dia (ou 1 mg/kg/dia), administrada em dois cursos de 3 meses (90 dias) cada — dos 6 aos 9 meses e dos 12 aos 15 meses — intercalados por 3 meses de pausa.",
+      "Inicia-se aos 4 meses de vida na dose fixa de 25 mg/dia por 6 meses contínuos, independentemente do tipo de aleitamento.",
+      "Não há indicação de suplementação profilática de ferro em lactentes a termo em aleitamento materno exclusivo até 1 ano de idade, exceto se houver anemia comprovada no hemograma."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. Para bebês a termo ≥ 2,5 kg AIG, o esquema preconiza dois cursos de 3 meses (90 dias) cada — dos 6 aos 9 meses e dos 12 aos 15 meses, intercalados por 3 meses de pausa — na dose fixa de 10 a 12,5 mg/dia (ou 1 mg/kg/dia)."
+  },
+  {
+    "id": "TRANS-03",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Alimentação Infantil",
+    "assunto": "Alimentação Infantil e Suplementação",
+    "banca": "Simulado Transcrição",
+    "stem": "Durante consulta de rotina de um lactente de 5 meses e 25 dias, nascido a termo e em aleitamento materno exclusivo, a mãe relata ter histórico familiar importante de alergia à proteína do leite de vaca (APLV) e alergia a ovo, questionando quando deve iniciar a alimentação complementar e como proceder com alimentos potencialmente alergênicos. A conduta médica correta é:",
+    "options": [
+      "Antecipar a introdução alimentar para os 4 meses em razão do histórico familiar de atopia, mas postergar a introdução do ovo e de peixes para após 12 meses de idade.",
+      "Iniciar a introdução alimentar preferencialmente aos 6 meses de vida (dentro da janela imunológica de 6 a 9 meses), introduzindo o ovo normalmente de forma gradativa junto aos demais alimentos e suspendendo apenas se houver reação clínica.",
+      "Iniciar a introdução alimentar aos 6 meses exclusivamente para lactentes em uso de fórmula infantil, mantendo aleitamento materno exclusivo até os 9 meses para reduzir o risco de alergia alimentar.",
+      "Introduzir apenas a clara do ovo cozida aos 6 meses e aguardar os 18 meses para ofertar a gema, realizando teste cutâneo prévio à oferta."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. A introdução alimentar ocorre preferencialmente aos 6 meses (tanto em AME quanto em fórmula), aproveitando a janela imunológica de 6 a 9 meses. Alimentos alergênicos como o ovo devem ser introduzidos normalmente aos 6 meses de forma gradativa, suspendendo apenas se houver manifestação clínica."
+  },
+  {
+    "id": "TRANS-04",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Alimentação Infantil",
+    "assunto": "Alimentação Infantil e Suplementação",
+    "banca": "Simulado Transcrição",
+    "stem": "Julgue os itens abaixo sobre técnica de preparo, evolução alimentar e restrições nutricionais nos primeiros 2 anos de vida como Verdadeiros (V) ou Falsos (F):\n\nI. No lactente nascido prematuro, deve-se utilizar sempre a idade corrigida para avaliar os sinais de prontidão antes de iniciar a alimentação complementar.\nII. O feijão deve ser ofertado sem retirar a pele (casca), pois a retirada prejudica o aproveitamento nutricional e a absorção de ferro; já o ovo deve ser ofertado no máximo 2 vezes por semana, dando preferência às carnes pela maior biodisponibilidade do ferro heme.\nIII. As papas principais devem ser liquidificadas ou passadas na peneira nos primeiros 2 meses de introdução alimentar para evitar o reflexo de engasgo.\nIV. Até os 2 anos de idade, são proibidos mel, açúcar e sucos (mesmo naturais, devido à oferta de frutose livre sem fibras).",
+    "options": [
+      "V - V - F - V",
+      "V - F - F - V",
+      "F - V - V - F",
+      "V - V - V - F"
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. I (V — prematuro usa idade corrigida para sinais de prontidão); II (V — não tirar a pele do feijão e ofertar ovo no máximo 2x/semana); III (F — jamais liquidificar, peneirar ou fazer sopa; amassar com garfo); IV (V — proibidos suco, açúcar e mel até 2 anos)."
+  },
+  {
+    "id": "TRANS-05",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Alimentação Infantil",
+    "assunto": "Alimentação Infantil e Suplementação",
+    "banca": "Simulado Transcrição",
+    "stem": "Uma criança de 4 anos com mielomeningocele e histórico de múltiplas cirurgias prévias desenvolveu alergia grave ao látex. Ao orientar a família e a equipe cirúrgica quanto ao risco de reação cruzada alimentar (síndrome látex-fruta), quais frutas devem ser rigorosamente investigadas e evitadas pelo alto risco de reação cruzada?",
+    "options": [
+      "Maçã, pera e uva.",
+      "Banana, kiwi e mamão.",
+      "Laranja, tangerina e limão.",
+      "Melancia, melão e morango."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. A alergia ao látex apresenta reação cruzada clássica com banana, kiwi e mamão (alerta importante em crianças submetidas a múltiplas cirurgias)."
+  },
+  {
+    "id": "TRANS-06",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Alimentação Infantil",
+    "assunto": "Alimentação Infantil e Suplementação",
+    "banca": "Simulado Transcrição",
+    "stem": "Quanto à suplementação profilática de Vitamina D na infância e adolescência, assinale a alternativa correta:",
+    "options": [
+      "A dose profilática universal é de 400 UI/dia até 1 ano de idade e de 600 UI/dia de 1 a 18 anos; entretanto, em pacientes com doenças disabsortivas (como fibrose cística ou síndrome do intestino curto), preconizam-se doses maiores que 600 UI/dia (como 2.000 UI/dia conforme dosagem sérica).",
+      "A dose profilática é de 1.000 UI/dia desde o nascimento até os 18 anos para todas as crianças, independentemente de comorbidades.",
+      "Lactentes em uso de fórmula infantil não necessitam de suplementação de vitamina D em nenhuma quantidade, independentemente do volume ingerido.",
+      "Em pacientes com fibrose cística, a suplementação de vitamina D é contraindicada pelo risco de hipercalcemia idiopática."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. A dose padrão de Vitamina D é 400 UI/dia até 1 ano e 600 UI/dia até 18 anos, elevando-se para > 600 UI/dia (ex.: 2.000 UI/dia) em doenças disabsortivas como fibrose cística ou intestino curto."
+  },
+  {
+    "id": "TRANS-07",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Alimentação Infantil",
+    "assunto": "Alimentação Infantil e Suplementação",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre a evolução comportamental e o diagnóstico diferencial dos transtornos alimentares na faixa pré-escolar e escolar (2 a 10 anos), assinale a alternativa INCORRETA:",
+    "options": [
+      "Na faixa pré-escolar ocorre desaceleração fisiológica da velocidade de crescimento, acompanhada de redução natural do apetite, frequentemente interpretada pelos pais como inapetência patológica.",
+      "A neofobia alimentar é um fenômeno evolutivo esperado na infância, caracterizado pela relutância inicial em experimentar alimentos desconhecidos.",
+      "Na seletividade alimentar (picky eating), a criança apresenta comprometimento grave do estado nutricional, recusa categorias inteiras de alimentos e exige internação para terapia nutricional enteral.",
+      "Na dificuldade alimentar, observa-se comprometimento do estado nutricional, comportamento intenso de fuga, luta ou medo diante de novos alimentos e necessidade de mais de 25 exposições com abordagem multidisciplinar."
+    ],
+    "correct": 2,
+    "explanation": "Gabarito: C. Na seletividade alimentar (picky eating), o estado nutricional da criança está preservado; o comprometimento do estado nutricional e o comportamento intenso de fuga/medo caracterizam a dificuldade alimentar."
+  },
+  {
+    "id": "TRANS-08",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "Em relação às recomendações nutricionais e hábitos de vida para adolescentes (10 a 19 anos), assinale a alternativa correta:",
+    "options": [
+      "Recomenda-se fracionamento em 5 a 6 refeições diárias, consumo de sal inferior a 5 g/dia, aporte de cálcio equivalente a cerca de 600 mL/dia de leite/derivados e limitação do tempo de tela a no máximo 2 horas/dia (nunca durante as refeições).",
+      "Recomenda-se suprimir o café da manhã para controle calórico, manter ingestão de açúcares simples em até 20% do valor energético total e liberar o uso de bebidas energéticas durante práticas esportivas.",
+      "O estirão puberal ocorre simultaneamente e com a mesma magnitude em ambos os sexos, não havendo diferença na composição corporal adquirida.",
+      "A ingestão diária de sal recomendada para adolescentes é de até 10 g/dia devido às perdas sudoríparas aumentadas na puberdade."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Metas para adolescentes: 5 a 6 refeições/dia, sal < 5 g/dia, cálcio ≈ 600 mL/dia de leite/derivados e tempo de tela ≤ 2 horas/dia, nunca às refeições."
+  },
+  {
+    "id": "TRANS-09",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "De acordo com as diretrizes da Academia Americana de Pediatria (AAP) para o diagnóstico e tratamento da hipovitaminose D (dosagem de 25-OH-vitamina D), assinale a alternativa correta:",
+    "options": [
+      "Suficiência entre 20 e 100 ng/mL (ou 21–100 ng/mL) e toxicidade > 150 ng/mL; o tratamento em menores de 1 mês é feito com 1.000 UI/dia por 8 a 12 semanas, enquanto acima de 1 ano pode-se utilizar esquema semanal (ex.: 50.000 UI).",
+      "Suficiência entre 10 e 30 ng/mL e toxicidade > 60 ng/mL; o tratamento em menores de 1 mês é feito com dose única de 200.000 UI intramuscular.",
+      "Suficiência acima de 50 ng/mL e toxicidade > 250 ng/mL; o tratamento acima de 1 ano é contraindicado por via oral devido à baixa biodisponibilidade.",
+      "Suficiência entre 30 e 80 ng/mL e toxicidade > 100 ng/mL; menores de 1 mês devem receber 5.000 UI/dia por 6 meses contínuos."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Pela diretriz da Academia Americana de Pediatria (AAP), suficiência de Vitamina D situa-se entre 20 e 100 ng/mL (ou 21–100) e toxicidade > 150 ng/mL; menores de 1 mês recebem 1.000 UI/dia por 8 a 12 semanas e maiores de 1 ano podem usar dose semanal (ex.: 50.000 UI)."
+  },
+  {
+    "id": "TRANS-10",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "Lactente de 1 ano e 1 mês é levado à Unidade Básica de Saúde porque a mãe está preocupada com o fato de a criança ainda não apresentar nenhum dente erupcionado. Ao exame físico, observa-se fontanela anterior ampla, alargamento das junções costocondrais (rosário raquítico), alargamento de punhos e arqueamento de membros inferiores. Diante da principal hipótese diagnóstica (além de descartar hipotireoidismo), quais achados laboratoriais são esperados?",
+    "options": [
+      "Cálcio e fósforo séricos baixos (ou normais nos estágios iniciais), fosfatase alcalina elevada e hiperparatireoidismo secundário (↑ PTH).",
+      "Hipercalcemia, hiperfosfatemia, fosfatase alcalina suprimida e PTH indetectável.",
+      "Hipocalcemia, hiperfosfatemia, fosfatase alcalina normal e hipoparatireoidismo primário.",
+      "Hipercalcemia isolada, hipofosfatúria e níveis séricos de 25-OH-vitamina D acima de 150 ng/mL."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Criança de 1 ano sem nenhum dente erupcionado associado a craniotabes, fontanela ampla, rosário raquítico e arqueamento de membros inferiores aponta para Raquitismo (além de exigir exclusão de hipotireoidismo), cursando com hipocalcemia, hipofosfatemia, elevação de fosfatase alcalina e hiperparatireoidismo secundário."
+  },
+  {
+    "id": "TRANS-11",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre a profilaxia e o risco de toxicidade da Vitamina A na prática pediátrica, analise as afirmativas abaixo:\n\nI. Prescrever associação de vitaminas A + D (como Ad-Til) ao nascimento para recém-nascido a termo saudável constitui erro de conduta, pois a suplementação de vitamina A deve ser iniciada apenas após os 6 meses de vida.\nII. Prematuros até 1 a 2 anos de idade que já fazem uso regular de polivitamínico contendo vitamina A (como Protovit) NÃO devem receber megadose adicional de vitamina A nas campanhas da UBS, pelo risco de hipervitaminose A.\nIII. A intoxicação crônica por vitamina A pode cursar com hipertensão intracraniana benigna (pseudotumor cerebral), abaulamento de fontanelas, hepatomegalia e dor óssea.\n\nEstá(ão) correta(s):",
+    "options": [
+      "Apenas I e II.",
+      "Apenas II e III.",
+      "Apenas I e III.",
+      "I, II e III."
+    ],
+    "correct": 3,
+    "explanation": "Gabarito: D. Todas corretas: não se prescreve Ad-Til (A+D) ao nascimento para RN a termo (vitamina A só após 6 meses); prematuros até 1–2 anos em uso de Protovit não devem receber megadose de vitamina A na UBS pelo risco de hipervitaminose A (que cursa com pseudotumor cerebral, abaulamento de fontanelas e dor óssea)."
+  },
+  {
+    "id": "TRANS-12",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "Pré-escolar de 3 anos, proveniente de área de extrema vulnerabilidade social, apresenta queixa materna de dificuldade para enxergar ao anoitecer (nictalopia) e ressecamento ocular. À ectoscopia ocular, identificam-se placas espumosas, esbranquiçadas e triangulares na conjuntiva bulbar temporal, consideradas praticamente patognomônicas dessa carência nutricional. Qual o diagnóstico e o esquema terapêutico preconizado pela AAP para essa faixa etária?",
+    "options": [
+      "Deficiência de Vitamina A (Manchas de Bitot); administrar 200.000 UI de vitamina A por via oral no Dia 1, repetir 200.000 UI no Dia 2 e realizar reforço em 1 a 4 semanas se persistência/piora clínica.",
+      "Deficiência de Riboflavina (Vitamina B2); administrar 100.000 UI por via intramuscular em dose única.",
+      "Deficiência de Vitamina E; administrar megadose de 500.000 UI por via oral durante 7 dias consecutivos.",
+      "Deficiência de Vitamina A (Manchas de Bitot); administrar 50.000 UI por via oral em dose única anual."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Nictalopia e Manchas de Bitot são achados clássicos de hipovitaminose A; o tratamento acima de 12 meses pela AAP utiliza 200.000 UI VO no Dia 1, repetida no Dia 2, com reforço em 1 a 4 semanas se necessário."
+  },
+  {
+    "id": "TRANS-13",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "Criança de 4 anos apresenta palidez cutaneomucosa intensa, glossite, parestesias e atraso recente da marcha. O hemograma revela pancitopenia (hemoglobina 6,8 g/dL, VCM 112 fL, leucócitos 2.800/mm³ e plaquetas 85.000/mm³), impondo diagnóstico diferencial com leucemia aguda na infância. No esfregaço de sangue periférico observam-se neutrófilos hipersegmentados. Sobre a investigação diferencial entre deficiência de Cobalamina (Vitamina B12) e Ácido Fólico (Vitamina B9), assinale a alternativa correta:",
+    "options": [
+      "A homocisteína eleva-se exclusivamente na deficiência de ácido fólico, enquanto o ácido metilmalônico eleva-se em ambas as deficiências.",
+      "O ácido metilmalônico eleva-se exclusivamente na deficiência de Vitamina B12; além disso, o uso crônico de metformina e omeprazol associa-se à deficiência de B12, enquanto a alimentação exclusiva com leite de cabra associa-se à deficiência de ácido fólico.",
+      "O tratamento empírico isolado com ácido fólico corrige tanto a anemia megaloblástica quanto a degeneração combinada subaguda da medula causada pela falta de vitamina B12.",
+      "A presença de neutrófilos hipersegmentados exclui anemia megaloblástica e confirma leucemia linfoblástica aguda."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. Ambas causam anemia megaloblástica (pancitopenia e neutrófilos hipersegmentados), mas o ácido metilmalônico eleva-se apenas na deficiência de B12. Metformina e omeprazol crônicos causam deficiência de B12, enquanto o leite de cabra exclusivo causa deficiência de ácido fólico (B9)."
+  },
+  {
+    "id": "TRANS-14",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "Correlacione as vitaminas do Complexo B (Coluna A) com suas respectivas manifestações clínicas, etiologias ou métodos de rastreio (Coluna B):\n\nColuna A:\n1. Tiamina (Vitamina B1)\n2. Riboflavina (Vitamina B2)\n3. Niacina (Vitamina B3)\n4. Piridoxina (Vitamina B6)\n5. Biotina / Biotinidase (Vitamina B7)\n\nColuna B:\n( ) Tríade clássica composta por queilite, glossite e estomatite.\n( ) Única deficiência vitamínica rastreada no Teste do Pezinho; exige acompanhamento anual com BERA (audiometria de tronco encefálico) e fundo de olho.\n( ) Deve ser administrada antes da infusão de glicose em pacientes desnutridos ou etilistas para prevenir Encefalopatia de Wernicke-Korsakoff.\n( ) Associada ao uso de isoniazida e penicilinas, podendo causar convulsões neonatais/infantis de difícil controle.\n( ) Deficiência manifesta-se pela Pelagra (dermatite fotossensível, diarreia e demência).\n\nAssinale a sequência CORRETA:",
+    "options": [
+      "2 – 5 – 1 – 4 – 3",
+      "3 – 5 – 1 – 2 – 4",
+      "2 – 1 – 5 – 4 – 3",
+      "4 – 5 – 1 – 2 – 3"
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Sequência exata: Riboflavina/B2 (queilite, glossite e estomatite — 2); Biotinidase/B7 (Teste do Pezinho, BERA e fundo de olho anuais — 5); Tiamina/B1 (administrar antes da glicose para evitar Wernicke-Korsakoff — 1); Piridoxina/B6 (isoniazida/convulsões — 4); Niacina/B3 (Pelagra — 3)."
+  },
+  {
+    "id": "TRANS-15",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Hipovitaminoses",
+    "assunto": "Hipovitaminoses",
+    "banca": "Simulado Transcrição",
+    "stem": "Lactente de 11 meses com atresia de vias biliares (síndrome colestática crônica) evolui com quadro neurológico progressivo caracterizado por ataxia truncal e de marcha, arreflexia tendinosa profunda e perda da sensibilidade proprioceptiva/vibratória — mimetizando uma síndrome cerebelar —, associado a anemia hemolítica ao hemograma. Qual a deficiência vitamínica responsável por esse quadro?",
+    "options": [
+      "Vitamina E (Tocoferol).",
+      "Vitamina K (Filoquinona).",
+      "Vitamina C (Ácido Ascórbico).",
+      "Vitamina B3 (Niacina)."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. A deficiência de Vitamina E (frequente na colestase crônica) cursa com ataxia, arreflexia e perda proprioceptiva (confundindo-se com síndrome cerebelar) associadas a anemia hemolítica."
+  },
+  {
+    "id": "TRANS-16",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Recém-nascido de 4 dias de vida, nascido de parto domiciliar sem assistência médica e sem profilaxia neonatal, é trazido ao pronto-socorro por sangramento persistente no coto umbilical e hematêmese. Exames laboratoriais: hemoglobina 10,2 g/dL, plaquetas 310.000/mm³, TP e INR acentuadamente alargados. Sobre esse quadro, assinale a alternativa correta:",
+    "options": [
+      "Trata-se de Doença Hemorrágica do Recém-Nascido por deficiência de Vitamina K, cuja carboxilação hepática é indispensável para a ativação dos fatores de coagulação II, VII, IX e X.",
+      "Trata-se de Escorbuto neonatal precoce por deficiência de Vitamina C, caracterizado por fragilidade capilar e trombocitopenia grave.",
+      "A presença de plaquetas normais descarta distúrbios ligados à vitamina K, devendo-se iniciar imediatamente transfusão de concentrado de plaquetas.",
+      "O leite materno possui elevadas concentrações de vitamina K, tornando desnecessária a profilaxia ao nascimento em recém-nascidos em aleitamento exclusivo."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Sangramento neonatal precoce/clássico com plaquetas normais e TP/INR alargados caracteriza a Doença Hemorrágica do Recém-Nascido por deficiência de Vitamina K (cofator na carboxilação dos fatores II, VII, IX e X)."
+  },
+  {
+    "id": "TRANS-17",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Um menino de 3 anos de idade é avaliado na consulta pediátrica apresentando peso atual de 11,2 kg e estatura atual de 90 cm, sem edema. Consultando as tabelas de referência fornecidas, obtêm-se os seguintes valores no percentil 50 (P₅₀):\n- Peso esperado para a idade (P₅₀): 14,0 kg\n- Estatura esperada para a idade (P₅₀): 96,0 cm\n- Peso esperado para a estatura observada de 90 cm (P₅₀): 13,0 kg\n\nRealizando os cálculos de adequação segundo os critérios de Gómez e Waterlow, assinale a classificação correta dessa criança:",
+    "options": [
+      "Gómez: Desnutrição de 1º grau (P/I = 80%); Waterlow: Desnutrição Crônica (A/I = 93,75% e P/A = 86,1%).",
+      "Gómez: Desnutrição de 2º grau (P/I = 72%); Waterlow: Desnutrição Aguda (A/I = 96,5% e P/A = 82,0%).",
+      "Gómez: Eutrófico (P/I = 92%); Waterlow: Desnutrição Pregressa (A/I = 93,75% e P/A = 95,0%).",
+      "Gómez: Desnutrição de 3º grau (P/I = 58%); Waterlow: Eutrófico (A/I = 98,0% e P/A = 94,0%)."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Cálculos: P/I = (11,2 / 14,0) × 100 = 80% (Gómez 76% a 90% = DEP 1º grau); A/I = (90 / 96) × 100 = 93,75% (< 95%) e P/A = (11,2 / 13,0) × 100 = 86,1% (< 90%), configurando Desnutrição Crônica por Waterlow."
+  },
+  {
+    "id": "TRANS-18",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre a avaliação antropométrica e o papel do edema na desnutrição infantil, assinale a alternativa correta:",
+    "options": [
+      "O perímetro braquial (circunferência do braço) é um marcador clássico de desnutrição crônica de longa duração, não devendo ser utilizado para triagem de agravos agudos.",
+      "O perímetro braquial (aferido entre 6 e 59 meses) é um marcador exclusivo de desnutrição aguda (< 115 mm indica DEP grave), e a presença de edema nutricional bilateral define automaticamente desnutrição grave, mesmo que o peso na balança pareça adequado.",
+      "Na classificação de Gómez, uma criança com edema generalizado e adequação peso/idade de 94% deve ser classificada como eutrófica até que o edema regrida.",
+      "O perímetro braquial entre 115 e 125 mm indica eutrofia plena em crianças de 1 a 5 anos."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. O perímetro braquial (6 a 59 meses) avalia exclusivamente desnutrição aguda (< 115 mm grave); o edema nutricional mascara o peso na balança e define por si só desnutrição grave."
+  },
+  {
+    "id": "TRANS-19",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre o conceito de \"fome oculta\" e as formas clínicas polares da desnutrição grave (Marasmo e Kwashiorkor), assinale a alternativa INCORRETA:",
+    "options": [
+      "A \"fome oculta\" refere-se à carência subclínica de micronutrientes essenciais (como ferro, zinco, vitamina A e vitamina D), podendo ocorrer inclusive em crianças com peso adequado ou sobrepeso.",
+      "O Marasmo decorre de deficiência global de energia e proteínas, manifestando-se por depleção acentuada de tecido adiposo e muscular, fácies simiesca, apetite preservado/irritabilidade e ausência de edema.",
+      "O Kwashiorkor decorre de deficiência predominante de proteínas, caracterizando-se por edema simétrico ascendente, apatia, anorexia, hepatomegalia por esteatose, dermatoses e \"sinal da bandeira\" nos cabelos.",
+      "O Marasmo apresenta maior letalidade aguda que o Kwashiorkor e tem como marca obrigatória a hipoalbuminemia grave (< 2,5 g/dL) associada à ascite volumosa."
+    ],
+    "correct": 3,
+    "explanation": "Gabarito: D. O Kwashiorkor (e não o Marasmo) apresenta maior letalidade aguda, hipoalbuminemia grave e edema/ascite."
+  },
+  {
+    "id": "TRANS-20",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Lactente de 8 meses com desnutrição grave é avaliado no pronto-atendimento. Qual das situações abaixo indica obrigatoriamente a internação hospitalar em vez do manejo ambulatorial?",
+    "options": [
+      "Presença de prova do apetite positiva, ausência de edema, alerta e sem sinais infecciosos.",
+      "Presença de hipotermia (temperatura axilar < 35°C), hipoglicemia (< 54 mg/dL), edema nutricional +++ ou sinais oculares de deficiência de vitamina A.",
+      "Escore-Z peso/estatura entre -2 e -3, boa aceitação alimentar e ausência de comorbidades.",
+      "Ganho ponderal adequado após 7 dias de suplementação ambulatorial com alimento terapêutico pronto para uso."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. Hipotermia, hipoglicemia, edema +++ e sinais oculares de deficiência de vitamina A são critérios absolutos de internação hospitalar na desnutrição grave."
+  },
+  {
+    "id": "TRANS-21",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Durante o tratamento hospitalar de uma criança de 2 anos com Kwashiorkor grave, a equipe prescreveu inadvertidamente aporte calórico elevado (180 kcal/kg/dia) e infusão rápida de soro glicosado hipertônico logo no primeiro dia de internação. No segundo dia, a criança evoluiu com fraqueza muscular intensa, arritmia cardíaca, insuficiência respiratória e confusão mental. Esse quadro corresponde à Síndrome de Realimentação, cuja fisiopatologia envolve:",
+    "options": [
+      "Pico de insulina induzido pela oferta abrupta de carboidratos, promovendo influxo celular maciço de fósforo, potássio e magnésio (com hipofosfatemia, hipocalemia e hipomagnesemia séricas graves), além de consumo agudo de tiamina.",
+      "Queda abrupta da insulina sérica com liberação extracelular de potássio e fósforo, gerando hipercalemia e hiperfosfatemia fatais.",
+      "Excesso de síntese de paratormônio desencadeando hipercalcemia grave e alcalose metabólica hipoclorêmica.",
+      "Sobrecarga aguda de ferro livre no plasma com hemólise intravascular maciça nas primeiras 6 horas."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Na Síndrome de Realimentação, o pico de insulina promove influxo celular abrupto de fósforo, potássio e magnésio, causando hipofosfatemia grave, arritmias e falência cardíaca, além de esgotar os estoques de tiamina."
+  },
+  {
+    "id": "TRANS-22",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Em relação aos cuidados iniciais na Fase de Estabilização (Passos 1 a 7 da OMS) do paciente pediátrico com desnutrição grave, assinale a alternativa correta:",
+    "options": [
+      "Na hipoglicemia em criança consciente, administra-se 50 mL de solução de glicose ou sacarose a 10% por via oral ou sonda nasogástrica (precedida por tiamina se alto risco), evitando-se hidratação venosa de rotina pelo risco de insuficiência cardíaca.",
+      "Na desidratação sem choque, deve-se utilizar solução de reidratação oral (SRO) padrão da OMS sem diluição, pois o desnutrido grave possui depleção corporal total de sódio.",
+      "A antibioticoterapia empírica deve ser iniciada somente se a criança apresentar febre acima de 38,5°C e leucocitose no hemograma, devido à imunocompetência preservada.",
+      "Na presença de hiponatremia sérica de 128 mEq/L assintomática, deve-se realizar correção rápida com solução salina hipertônica a 3% para elevar o sódio em 15 mEq/L nas primeiras 12 horas."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Na hipoglicemia consciente, administra-se 50 mL de glicose ou sacarose a 10% VO/SNG, evitando-se hidratação venosa pelo risco de sobrecarga cardíaca; SRO comum deve ser diluído ao meio e o sódio só é corrigido se < 120 mEq/L."
+  },
+  {
+    "id": "TRANS-23",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Desnutrição Proteico-Energética",
+    "assunto": "Desnutrição Energético-Proteica",
+    "banca": "Simulado Transcrição",
+    "stem": "Ainda sobre o manejo nutricional e farmacológico na Fase de Estabilização (dias 1 a 7) da desnutrição energético-proteica grave, assinale a alternativa correta:",
+    "options": [
+      "Deve-se administrar ferro elemental na dose de 6 mg/kg/dia desde o 1º dia de internação para reverter a anemia grave e melhorar a oxigenação tecidual.",
+      "O ferro NÃO deve ser administrado na Fase de Estabilização (aguardar 7 dias até a transição para a Fase de Reabilitação), pois o excesso de ferro livre favorece o estresse oxidativo e a proliferação bacteriana; a dieta inicial (F-75) deve ofertar cerca de 100 kcal/kg/dia e 1 a 1,5 g/kg/dia de proteína.",
+      "Caso não haja disponibilidade de ReSoMal para reidratação oral, deve-se utilizar SRO comum concentrado (2 envelopes em 500 mL de água) para garantir aporte elevado de sódio.",
+      "A fórmula inicial deve conter elevada carga de lactose e osmolaridade superior a 450 mOsm/L para estimular a regeneração das vilosidades intestinais."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. O ferro é proibido na Fase de Estabilização (aguardar 7 dias) por aumentar estresse oxidativo e risco infeccioso; a dieta inicial (F-75) fornece 100 kcal/kg/dia e 1 a 1,5 g/kg/dia de proteína."
+  },
+  {
+    "id": "TRANS-24",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Criança de 3 anos, residente na região de Palmas (TO), é trazida com história de emagrecimento progressivo há 2 meses, febre diária arrastada, diarreia crônica e aumento do volume abdominal. Ao exame físico: desnutrição grave, palidez cutaneomucosa, hepatoesplenomegalia volumosa (baço palpável a 7 cm do rebordo costal esquerdo). Exames laboratoriais: pancitopenia e inversão da relação albumina/globulina (hipoalbuminemia com hipergamaglobulinemia). Qual o principal diagnóstico diferencial infeccioso a ser investigado nesse contexto?",
+    "options": [
+      "Leishmaniose Visceral (Calazar).",
+      "Doença Celíaca clássica.",
+      "Fibrose Cística do pâncreas.",
+      "Intolerância hereditária à frutose."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Em região endêmica como Palmas (TO), criança emagrecida com febre arrastada, diarreia crônica, esplenomegalia, pancitopenia e inversão albumina/globulina obriga a investigar Leishmaniose Visceral."
+  },
+  {
+    "id": "TRANS-25",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre o corte de prematuridade e o manejo do cordão umbilical na sala de parto segundo as Diretrizes de Reanimação Neonatal da SBP (2026), assinale a alternativa correta:",
+    "options": [
+      "Considera-se prematuro na reanimação neonatal todo recém-nascido com idade gestacional < 34 semanas; em recém-nascidos ≥ 34 semanas com boa vitalidade (respiração/choro regular e tônus em flexão), realiza-se clampeamento oportuno do cordão (≥ 60 segundos), mesmo na presença de líquido amniótico meconial.",
+      "Considera-se prematuro na reanimação neonatal todo recém-nascido < 37 semanas, devendo-se realizar ordenha do cordão umbilical rotineiramente em prematuros extremos (< 28 semanas) que nascem em apneia.",
+      "Na presença de líquido amniótico meconial espesso, o clampeamento do cordão deve ser imediato (< 10 segundos) mesmo que o recém-nascido nasça chorando vigorosamente e com tônus em flexão.",
+      "Em recém-nascidos ≥ 34 semanas sem boa vitalidade, deve-se aguardar obrigatoriamente 3 minutos antes de clampear o cordão e levá-lo à mesa de reanimação."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Na reanimação neonatal, prematuro é definido como < 34 semanas. Em RN ≥ 34 semanas com boa vitalidade, realiza-se clampeamento tardio (≥ 60 s), independentemente do líquido meconial."
+  },
+  {
+    "id": "TRANS-26",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Você recepciona um recém-nascido de 39 semanas que nasce hipotônico, em apneia e com frequência cardíaca (FC) auscultada igual a zero (\"nasceu parado\"). Não houve resposta ao estímulo tátil delicado no dorso por 15 segundos com cordão intacto. Qual a conduta imediata correta na mesa de reanimação?",
+    "options": [
+      "Iniciar imediatamente massagem cardíaca externa coordenada com ventilação na proporção 3:1, pois a FC é zero.",
+      "Executar os passos iniciais em até 30 segundos (prover calor, secar, desprezar campos úmidos, colocar touca e posicionar a cabeça em leve extensão) e iniciar Ventilação com Pressão Positiva (VPP) nos primeiros 60 segundos (\"Minuto de Ouro\") com ar ambiente (O₂ a 21%) por 30 segundos, na frequência de 40 a 60 ventilações/minuto (\"aperta, solta, solta\" ou \"oclui, solta, solta\").",
+      "Realizar laringoscopia direta para aspiração traqueal profunda antes de qualquer ventilação e iniciar VPP com O₂ a 100%.",
+      "Administrar adrenalina endotraqueal imediatamente antes de iniciar a VPP, seguida de expansão volêmica com soro fisiológico."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. Recém-nascido para por causa respiratória: não se chega massageando; executam-se passos iniciais (30 s) e VPP por 30 s em ar ambiente (21%) na cadência de 40 a 60 ventilações/minuto."
+  },
+  {
+    "id": "TRANS-27",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Durante a assistência a um recém-nascido a termo em sala de parto, o residente realizou aspiração vigorosa da hipofaringe com sonda calibrosa e pressionou fortemente a borda da máscara facial contra a face do bebê durante a VPP, observando queda súbita da frequência cardíaca de 130 bpm para 68 bpm. Quais mecanismos fisiopatológicos explicam essa bradicardia iatrogênica?",
+    "options": [
+      "Reflexo vagal induzido pela aspiração vigorosa das vias aéreas superiores e reflexo trigêmino-cardíaco desencadeado pela compressão excessiva da máscara na face.",
+      "Hipóxia hiperbárica por excesso de pressão expiratória final positiva (PEEP) acima de 5 cmH₂O e alcalose respiratória aguda.",
+      "Tamponamento cardíaco transitório pelo coxim sob as espáduas e reflexo óculo-cardíaco.",
+      "Persistência do canal arterial com hiperfluxo pulmonar agudo e falência ventricular esquerda."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Apertar a máscara com força contra a face desencadeia o reflexo trigêmino-cardíaco, e a aspiração vigorosa das vias aéreas provoca reflexo vagal, ambos causando bradicardia iatrogênica."
+  },
+  {
+    "id": "TRANS-28",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Recém-nascido com diagnóstico pré-natal de Hérnia Diafragmática Congênita à esquerda nasce com 3.200 g, hipotônico e com desconforto respiratório grave. Qual a conduta ventilatória imediata obrigatória e qual a profundidade de inserção da cânula traqueal no lábio superior (utilizando a regra prática Peso em kg + 6)?",
+    "options": [
+      "Realizar intubação orotraqueal imediata ao nascer (contraindicada a VPP com máscara facial pelo risco de distensão gástrica/intestinal intratorácica), fixando a cânula na marca de 9,2 cm (ou 9,0 cm pela tabela) no lábio superior.",
+      "Realizar VPP com balão e máscara facial em ar ambiente por 60 segundos antes de considerar intubação, fixando a cânula na marca de 7,0 cm.",
+      "Instalar CPAP nasal com PEEP de 8 cmH₂O via máscara facial e fixar a cânula na marca de 11,0 cm caso haja falha.",
+      "Posicionar máscara laríngea número 1 como via aérea definitiva e fixar na marca de 6,0 cm."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Na hérnia diafragmática congênita, intuba-se imediatamente ao nascer (VPP com máscara é contraindicada). Profundidade no lábio: Peso (kg) + 6 = 3,2 + 6 = 9,2 cm."
+  },
+  {
+    "id": "TRANS-29",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre a técnica, indicação e reavaliação da Massagem Cardíaca Externa (MCE) na reanimação neonatal (SBP 2026), julgue os itens em Verdadeiro (V) ou Falso (F):\n\nI. A MCE é indicada quando a FC < 60 bpm após pelo menos 30 segundos de VPP eficaz administrada obrigatoriamente por cânula traqueal e com oferta de oxigênio a 100% (nunca iniciar MCE sem intubação ou em ar ambiente).\nII. A MCE é a única etapa da reanimação neonatal cuja reavaliação ocorre após 60 segundos (45 a 60 segundos) de manobras contínuas, enquanto todas as demais etapas são reavaliadas a cada 30 segundos.\nIII. A relação padrão na sala de parto é de 3 compressões para 1 ventilação (3:1, totalizando 90 compressões e 30 ventilações por minuto); entretanto, se a parada tiver etiologia cardíaca primária (recém-nascido cardiopata), a proporção muda para 15:2.",
+    "options": [
+      "V - V - V",
+      "V - F - V",
+      "F - V - V",
+      "V - V - F"
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Todas verdadeiras: MCE exige intubação prévia e O₂ a 100%; é a única etapa reavaliada após 60 segundos; a proporção 3:1 muda para 15:2 se a parada for de causa cardíaca primária."
+  },
+  {
+    "id": "TRANS-30",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Após 30 segundos de VPP eficaz por cânula traqueal e 60 segundos de massagem cardíaca coordenada (3:1) com O₂ a 100%, um recém-nascido de 3,0 kg mantém FC = 42 bpm. Indica-se a administração de Adrenalina por cateterismo venoso umbilical de emergência. Assinale a alternativa que apresenta corretamente o preparo da diluição padrão, a dose recomendada e o cuidado imediato após a infusão:",
+    "options": [
+      "Diluir 1 mL de adrenalina (1:1.000) em 9 mL de soro fisiológico 0,9% (obtendo diluição 1:10.000 = 0,1 mg/mL); administrar 0,02 mg/kg (0,2 mL/kg = 0,6 mL da solução diluída) em bolus rápido, seguido imediatamente de flush de 3,0 mL de SF 0,9%.",
+      "Utilizar adrenalina pura (1:1.000 = 1 mg/mL) na dose de 0,2 mL/kg (0,6 mL), seguida de infusão lenta de bicarbonato de sódio em 10 minutos.",
+      "Diluir 1 mL de adrenalina (1:1.000) em 9 mL de água destilada; administrar 1,0 mL/kg (3,0 mL) no cateter umbilical sem flush salino.",
+      "Administrar naloxona 0,1 mg/kg EV antes da adrenalina para reverter possível depressão respiratória neonatal e aplicar adrenalina 1:1.000 na dose de 0,01 mL/kg."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Adrenalina deve ser diluída para 1:10.000 (1 mL 1:1.000 + 9 mL SF 0,9% = 0,1 mg/mL), aplicada na dose EV de 0,02 mg/kg (0,2 mL/kg = 0,6 mL), seguida de flush de 3,0 mL de SF 0,9%."
+  },
+  {
+    "id": "TRANS-31",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Reanimação Neonatal (SBP 2026)",
+    "assunto": "Reanimação Neonatal",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre a utilização do Boletim de Apgar e da oximetria de pulso pré-ductal na sala de parto (Diretrizes SBP 2026), assinale a alternativa correta:",
+    "options": [
+      "O Boletim de Apgar no 1º minuto determina o início da VPP e da massagem cardíaca; se o Apgar no 5º minuto for < 7, deve-se encerrar a avaliação.",
+      "O Boletim de Apgar NÃO serve para indicar ou guiar os procedimentos de reanimação neonatal; quando a nota no 5º minuto é inferior a 7, deve ser aplicado novamente a cada 5 minutos até os 20 minutos de vida.",
+      "O sensor do oxímetro de pulso deve ser posicionado no membro inferior esquerdo (saturação pós-ductal), esperando-se SpO₂ > 95% já no 2º minuto de vida.",
+      "A saturação alvo pré-ductal no 5º minuto de vida situa-se entre 65% e 70%."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. O Boletim de Apgar não guia as manobras de reanimação; se < 7 no 5º minuto, deve ser repetido a cada 5 minutos até os 20 minutos."
+  },
+  {
+    "id": "TRANS-32",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Puberdade e Crescimento",
+    "assunto": "Puberdade",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre o uso do CPAP na sala de parto em recém-nascidos ≥ 34 semanas (Diretrizes SBP 2026), assinale a alternativa correta:",
+    "options": [
+      "Pode ser administrado com balão autoinflável acoplado a máscara facial em qualquer recém-nascido com gemência expiratória leve, mesmo com SpO₂ dentro da faixa alvo.",
+      "Está indicado apenas em RN ≥ 34 semanas com FC ≥ 100 bpm e respiração espontânea que apresentem desconforto respiratório associado a valores de SpO₂ pré-ductal abaixo do alvo para os minutos de vida, utilizando-se obrigatoriamente ventilador mecânico manual com Peça-T (devido ao risco aumentado de pneumotórax).",
+      "É a primeira escolha para recém-nascidos em apneia ou com FC < 100 bpm após os passos iniciais.",
+      "Não apresenta associação com síndrome de escape de ar (pneumotórax) em recém-nascidos a termo."
+    ],
+    "correct": 1,
+    "explanation": "Gabarito: B. O CPAP em sala de parto para RN ≥ 34 semanas exige Peça-T, FC ≥ 100 bpm, respiração espontânea e SpO₂ abaixo do alvo, sendo restrito pelo risco aumentado de pneumotórax."
+  },
+  {
+    "id": "TRANS-33",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Puberdade e Crescimento",
+    "assunto": "Puberdade",
+    "banca": "Simulado Transcrição",
+    "stem": "Na avaliação clínica do desenvolvimento puberal, identificar qual eixo hormonal foi ativado é fundamental para o raciocínio diagnóstico. Assinale a alternativa correta sobre a fisiologia puberal e o estadiamento de Tanner:",
+    "options": [
+      "O surgimento isolado de pelos pubianos/axilares e odor axilar reflete a ativação do eixo hipotálamo-hipófise-adrenal (adrenarca), enquanto a telarca nas meninas e o aumento do volume testicular (≥ 3 cm³ ou > 2,5–3 cm³) nos meninos traduzem a ativação do eixo hipotálamo-hipófise-gônadas (gonadarca).",
+      "O estadiamento de Tanner inicia-se no estágio 0 (padrão pré-púbere infantil) e progride até o estágio 4 (maturação adulta).",
+      "Nas meninas, a pubarca é obrigatoriamente dependente da secreção ovariana de estradiol e precede a telarca em 95% dos casos fisiológicos.",
+      "Nos meninos, o primeiro sinal clínico de ativação do eixo gonadal é a mudança do timbre de voz, seguida pelo aumento do volume testicular em Tanner 4."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Pelos e odor axilar traduzem ativação adrenal (adrenarca); telarca e aumento testicular (≥ 3 cm³) traduzem ativação gonadal (gonadarca). O estadiamento de Tanner inicia-se sempre em 1."
+  },
+  {
+    "id": "TRANS-34",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Puberdade e Crescimento",
+    "assunto": "Puberdade",
+    "banca": "Simulado Transcrição",
+    "stem": "Menina de 7 anos e 2 meses é levada à consulta pediátrica devido ao surgimento de broto mamário unilateral discreto (M2 de Tanner) há 2 meses, sem pelos pubianos (P1), sem odor axilar, mantendo velocidade de crescimento normal (5,5 cm/ano) e estatura adequada ao canal familiar. De acordo com a conduta discutida nas atualizações recentes de endocrinologia pediátrica (protocolo de outubro), qual a abordagem inicial adequada diante desse quadro isolado em meninas entre 6 e 8 anos?",
+    "options": [
+      "Observar clinicamente a paciente por um período de 3 a 6 meses antes de solicitar exames complementares invasivos ou iniciar bloqueio puberal, avaliando a velocidade de progressão dos caracteres sexuais.",
+      "Iniciar imediatamente análogo de GnRH (leuprorrelina) intramuscular mensal para evitar fusão epifisária imediata.",
+      "Solicitar biópsia do broto mamário e dosagem de prolactina sérica como primeira linha diagnóstica.",
+      "Diagnosticar puberdade precoce periférica por tumor ovariano e encaminhar para ooforectomia exploradora."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Pelo protocolo de outubro, meninas entre 6 e 8 anos com telarca isolada devem ser observadas clinicamente por 3 a 6 meses antes de solicitar exames complementares."
+  },
+  {
+    "id": "TRANS-35",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Puberdade e Crescimento",
+    "assunto": "Puberdade",
+    "banca": "Simulado Transcrição",
+    "stem": "Sobre a investigação etiológica da Puberdade Precoce em ambos os sexos, julgue os itens abaixo em Verdadeiro (V) ou Falso (F):\n\nI. Nos meninos com diagnóstico de Puberdade Precoce Central (PPC), cerca de 60% dos casos apresentam alterações estruturais do sistema nervoso central (destacando-se o hamartoma hipotalâmico), razão pela qual a ressonância magnética (RNM) de crânio é obrigatória em todos os meninos com PPC e nas meninas com idade inferior a 6 anos.\nII. Na investigação de puberdade precoce periférica (independente de gonadotrofinas), deve-se sempre pesquisar na anamnese o contato ou exposição acidental a cremes, géis ou pomadas hormonais utilizados por familiares no domicílio.\nIII. Na puberdade precoce central, a dosagem de LH basal ou após estímulo com GnRH encontra-se suprimida (< 0,1 UI/L), enquanto os esteroides sexuais estão elevados.",
+    "options": [
+      "V - V - F",
+      "V - F - V",
+      "F - V - F",
+      "V - V - V"
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. I e II são verdadeiras (60% de tumor/hamartoma em meninos com PPC exige RNM de crânio em todos os meninos e em meninas < 6 anos; investigar pomadas hormonais de familiares); III é falsa (na PPC, o LH está elevado, não suprimido)."
+  },
+  {
+    "id": "TRANS-36",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Puberdade e Crescimento",
+    "assunto": "Puberdade",
+    "banca": "Simulado Transcrição",
+    "stem": "Na investigação diagnóstica do Retardo Puberal (ausência de telarca após 13 anos em meninas ou ausência de aumento testicular após 14 anos em meninos), dois passos semiológicos e laboratoriais são indispensáveis:",
+    "options": [
+      "Pesquisar sempre a capacidade olfativa (anosmia/hiposmia sugere Síndrome de Kallmann no hipogonadismo hipogonadotrófico) e solicitar cariótipo em meninas com baixa estatura (para descartar Síndrome de Turner, inclusive formas em mosaico, no hipogonadismo hipergonadotrófico).",
+      "Pesquisar a acuidade auditiva para descartar Síndrome de Klinefelter em meninas e solicitar dosagem de 17-hidroxiprogesterona em todos os meninos com retardo constitucional.",
+      "Iniciar reposição definitiva com testosterona ou estrogênio em dose plena adulta aos 12 anos de idade antes de qualquer investigação hormonal.",
+      "Solicitar ressonância magnética de pelve como exame único para diferenciar retardo constitucional de hipogonadismo hipogonadotrófico."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. No retardo puberal, investigar sempre o olfato (anosmia na Síndrome de Kallmann) e solicitar cariótipo em meninas com baixa estatura (Síndrome de Turner / mosaicismo)."
+  },
+  {
+    "id": "TRANS-37",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Prevenção de Acidentes",
+    "assunto": "Prevenção de Acidentes na Infância",
+    "banca": "Simulado Transcrição",
+    "stem": "Considerando o perfil epidemiológico brasileiro dos acidentes na infância e adolescência (0 a 14 anos), assinale a alternativa que relaciona corretamente o desfecho (óbito vs. internação hospitalar) e a faixa etária de maior vulnerabilidade:",
+    "options": [
+      "As quedas representam a 1ª causa de internação hospitalar em todas as faixas etárias pediátricas; quanto aos óbitos por causas externas, predominam a sufocação em menores de 1 ano, o afogamento entre 1 e 4 anos e os acidentes de trânsito a partir dos 5 anos (e no total geral).",
+      "As queimaduras representam a 1ª causa de internação em todas as faixas etárias; quanto aos óbitos, o afogamento lidera em menores de 1 ano e a sufocação lidera entre 10 e 14 anos.",
+      "Os acidentes de trânsito representam a 1ª causa de internação em menores de 1 ano, enquanto as quedas lideram os óbitos entre 1 e 4 anos.",
+      "As intoxicações exógenas lideram tanto as internações quanto os óbitos em crianças de 1 a 4 anos no Brasil."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Quedas lideram internações em todas as idades; os óbitos lideram por sufocação (< 1 ano), afogamento (1 a 4 anos) e trânsito (≥ 5 anos e no total geral)."
+  },
+  {
+    "id": "TRANS-38",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Prevenção de Acidentes",
+    "assunto": "Prevenção de Acidentes na Infância",
+    "banca": "Simulado Transcrição",
+    "stem": "Comparando as exigências legais do Código de Trânsito Brasileiro (CTB) com as recomendações técnicas de segurança da Sociedade Brasileira de Pediatria (SBP) para o transporte veicular de crianças, assinale a alternativa correta:",
+    "options": [
+      "Pelo CTB, o bebê-conforto (voltado para trás) é obrigatório até 1 ano de idade ou 13 kg, enquanto a SBP recomenda seu uso até os 2 anos; quanto ao banco dianteiro, o CTB permite a partir de 10 anos de idade, enquanto a SBP recomenda aguardar até os 13 anos.",
+      "Tanto pelo CTB quanto pela SBP, crianças a partir de 4 anos já podem viajar no banco dianteiro utilizando diretamente o cinto de 3 pontos do veículo, independentemente da altura.",
+      "O assento de elevação (booster) deve ser utilizado pelo CTB dos 4 aos 10 anos de idade ou até a criança atingir 1,20 m de altura.",
+      "Pelo CTB vigente, crianças a partir de 7 anos podem ser transportadas na garupa de motocicletas utilizando capacete infantil."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Bebê-conforto: até 1 ano ou 13 kg (CTB) vs. até 2 anos (SBP); banco dianteiro: > 10 anos (CTB) vs. ≥ 13 anos (SBP)."
+  },
+  {
+    "id": "TRANS-39",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Prevenção de Acidentes",
+    "assunto": "Prevenção de Acidentes na Infância",
+    "banca": "Simulado Transcrição",
+    "stem": "Durante consulta de puericultura, os pais de um lactente de 9 meses e de uma criança de 3 anos solicitam orientações práticas para prevenção de acidentes domésticos e na via pública. Assinale a alternativa que contém condutas corretas e baseadas nas diretrizes pediátricas:",
+    "options": [
+      "Ao caminhar na rua, segurar a criança pequena firmemente pelo punho (evitando segurar apenas pela mão/dedos, para que não se solte bruscamente); no quarto, manter o berço sem protetores acolchoados, travesseiros ou pelúcias e com espaçamento entre grades ≤ 5 cm; evitar plantas ornamentais tóxicas no quintal, como a flor-do-deserto (que contém toxina semelhante à digoxina) e comigo-ninguém-pode.",
+      "Utilizar protetores acolchoados nas grades do berço e travesseiro macio para prevenir traumatismo craniano; segurar a criança pela ponta dos dedos ao atravessar a rua para permitir maior mobilidade articular.",
+      "Manter plantas ornamentais como flor-do-deserto e espada-de-são-jorge em vasos baixos na sala, pois oferecem risco apenas se ingeridas em grandes quantidades.",
+      "Utilizar toalhas de mesa compridas para proteger a criança das quinas da mesa e manter baldes com até 15 cm de água na área de serviço para higienização rápida."
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Segurar a criança pelo punho na rua; berço seguro com grades ≤ 5 cm e zero objetos soltos; evitar plantas tóxicas como flor-do-deserto (toxina digitálica-símile) e comigo-ninguém-pode."
+  },
+  {
+    "id": "TRANS-40",
+    "arquivo": "Simulado Transcrição",
+    "origens": [
+      "Simulado Transcrição"
+    ],
+    "materia": "Prevenção de Acidentes",
+    "assunto": "Prevenção de Acidentes na Infância",
+    "banca": "Simulado Transcrição",
+    "stem": "Complete as lacunas abaixo referentes às medidas preventivas de acidentes domésticos e de trânsito na infância:\n\n1. Na prevenção de queimaduras na cozinha, deve-se restringir o acesso da criança ao ambiente, cozinhar preferencialmente nas bocas ____ (I) ____ do fogão e manter os cabos das panelas virados para ____ (II) ____.\n2. No transporte veicular segundo o CTB, a cadeirinha infantil (voltada para frente, com cinto próprio de 5 pontos) é indicada para crianças de ____ (III) ____ anos de idade ou peso entre ____ (IV) ____ kg.\n3. Na prevenção de afogamentos domiciliares (principal causa de óbito entre 1 e 4 anos), deve-se manter a tampa do vaso sanitário fechada com trava e esvaziar baldes e banheiras imediatamente após o uso, lembrando que boias e flutuadores ____ (V) ____ a supervisão direta e contínua de um adulto.",
+    "options": [
+      "(I) traseiras | (II) dentro/trás | (III) 1 a 4 | (IV) 9 a 18 | (V) não substituem",
+      "(I) dianteiras | (II) fora | (III) 4 a 7 | (IV) 15 a 25 | (V) substituem parcialmente",
+      "(I) traseiras | (II) fora | (III) 0 a 2 | (IV) 0 a 13 | (V) dispensam",
+      "(I) dianteiras | (II) dentro/trás | (III) 2 a 6 | (IV) 13 a 22 | (V) garantem segurança sem"
+    ],
+    "correct": 0,
+    "explanation": "Gabarito: A. Cozinhar nas bocas traseiras com cabos para dentro/trás; cadeirinha infantil de 1 a 4 anos ou 9 a 18 kg pelo CTB; boias não substituem a supervisão ativa de um adulto."
   }
 ];
 
@@ -7024,8 +7803,10 @@ simulado_saude_da_crianca_consolidado_cloud
 
     // User Modal
     function openUserModal() {
-      document.getElementById('user-id-input').value = userId;
+      const inp = document.getElementById('user-id-input');
+      inp.value = (userId && userId !== 'estudante') ? userId : '';
       document.getElementById('user-modal-backdrop').classList.add('open');
+      setTimeout(() => inp.focus(), 50);
     }
 
     function closeUserModal() {
@@ -7065,6 +7846,14 @@ simulado_saude_da_crianca_consolidado_cloud
       const body = document.body;
       const entering = !body.classList.contains('fullscreen-mode');
       body.classList.toggle('fullscreen-mode', entering);
+      if (entering) {
+        const optPop = document.getElementById('options-popover');
+        const bankPop = document.getElementById('bank-popover');
+        const hlPop = document.getElementById('hl-popover');
+        if (optPop) optPop.classList.remove('open');
+        if (bankPop) bankPop.classList.remove('open');
+        if (hlPop) hlPop.style.display = 'none';
+      }
       try {
         if (entering && document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -7073,6 +7862,12 @@ simulado_saude_da_crianca_consolidado_cloud
         }
       } catch (e) {}
     }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && document.body.classList.contains('fullscreen-mode')) {
+        document.body.classList.remove('fullscreen-mode');
+      }
+    });
 
     function changeFontScale(delta) {
       fontScale = Math.min(1.4, Math.max(0.84, Number((fontScale + delta).toFixed(2))));
@@ -7543,11 +8338,12 @@ simulado_saude_da_crianca_consolidado_cloud
             <span class="q-badge">${q.assunto}</span>
             ${bancaBadge}
             ${bankBadges}
+            ${(showAllAnswers && !isAnswered) ? '<span class="reveal-only-tag">Gabarito exibido (pendente)</span>' : ''}
           </div>
           <div class="q-tools-right">
-            <button class="hl-swatch ${brushHex === '#fef08a' ? 'active' : ''}" style="background:#fef08a" title="Marca-texto Amarelo (selecionar com dedo ou mouse)" onclick="toggleCardBrush('${q.id}', '#fef08a')"></button>
-            <button class="hl-swatch ${brushHex === '#bbf7d0' ? 'active' : ''}" style="background:#bbf7d0" title="Marca-texto Verde (selecionar com dedo ou mouse)" onclick="toggleCardBrush('${q.id}', '#bbf7d0')"></button>
-            <button class="hl-swatch ${brushHex === '#fbcfe8' ? 'active' : ''}" style="background:#fbcfe8" title="Marca-texto Rosa (selecionar com dedo ou mouse)" onclick="toggleCardBrush('${q.id}', '#fbcfe8')"></button>
+            <button class="hl-swatch ${brushHex === '#fef08a' ? 'active' : ''}" style="background:#fef08a" title="Ativar pincel Amarelo (arraste direto para marcar; clique novamente para voltar à seleção)" onmousedown="event.preventDefault()" onclick="toggleCardBrush('${q.id}', '#fef08a')"></button>
+            <button class="hl-swatch ${brushHex === '#bbf7d0' ? 'active' : ''}" style="background:#bbf7d0" title="Ativar pincel Verde (arraste direto para marcar; clique novamente para voltar à seleção)" onmousedown="event.preventDefault()" onclick="toggleCardBrush('${q.id}', '#bbf7d0')"></button>
+            <button class="hl-swatch ${brushHex === '#fbcfe8' ? 'active' : ''}" style="background:#fbcfe8" title="Ativar pincel Rosa (arraste direto para marcar; clique novamente para voltar à seleção)" onmousedown="event.preventDefault()" onclick="toggleCardBrush('${q.id}', '#fbcfe8')"></button>
             <button class="tool-icon-btn" title="Limpar grifos desta questao" onclick="clearCardHighlights('${q.id}')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
             </button>
@@ -7563,11 +8359,6 @@ simulado_saude_da_crianca_consolidado_cloud
                 Refazer
               </button>` : ''}
           </div>
-        </div>
-
-        <div class="brush-banner">
-          <span>Caneta marca-texto ativa: selecione o texto com o dedo ou mouse para grifar automaticamente.</span>
-          <button class="icon-btn compact" style="color:var(--accent);font-size:12px" onclick="toggleCardBrush('${q.id}', '${brushHex || ''}')">Desativar</button>
         </div>
 
         <div id="stem-${q.id}" data-qid="${q.id}" class="q-stem" onclick="handleMarkClick(event, '${q.id}')">${stemHtml}</div>
@@ -7708,16 +8499,154 @@ simulado_saude_da_crianca_consolidado_cloud
     }
 
     // =========================================================================
-    // HYBRID HIGHLIGHTER (TABLET TOUCH + APPLE PENCIL + DESKTOP MOUSE)
+    // HYBRID HIGHLIGHTER (WORD-BY-WORD DIRECT BRUSH + NORMAL SELECTION)
     // =========================================================================
     let isPointerDown = false;
     let selectionDebounceTimer = null;
+    let activeWordBrush = null; // { qId, color, dirtyTargets: Set<Element>, painted: boolean }
+
+    const WORD_CHAR_RE = /[A-Za-zÀ-ÖØ-öø-ÿ0-9_'-]/;
+
+    function getCaretPoint(x, y) {
+      if (document.caretRangeFromPoint) {
+        const r = document.caretRangeFromPoint(x, y);
+        if (r && r.startContainer) {
+          return { node: r.startContainer, offset: r.startOffset };
+        }
+      }
+      if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(x, y);
+        if (pos && pos.offsetNode) {
+          return { node: pos.offsetNode, offset: pos.offset };
+        }
+      }
+      return null;
+    }
+
+    function colorsMatch(cssColor, hexColor) {
+      if (!cssColor || !hexColor) return false;
+      const c = cssColor.replace(/\s+/g, '').toLowerCase();
+      const h = hexColor.replace(/\s+/g, '').toLowerCase();
+      if (c === h) return true;
+      const map = {
+        '#fef08a': 'rgb(254,240,138)',
+        '#bbf7d0': 'rgb(187,247,208)',
+        '#fbcfe8': 'rgb(251,207,232)'
+      };
+      return map[h] === c;
+    }
+
+    function paintWordAtPoint(clientX, clientY, qId, hexColor) {
+      const hitEl = document.elementFromPoint(clientX, clientY);
+      if (!hitEl || !hitEl.closest) return null;
+
+      const targetEl = hitEl.closest('.q-stem, .opt-text');
+      if (!targetEl || targetEl.getAttribute('data-qid') !== qId) return null;
+
+      const caret = getCaretPoint(clientX, clientY);
+      if (!caret || caret.node.nodeType !== Node.TEXT_NODE || !targetEl.contains(caret.node)) {
+        return null;
+      }
+
+      const textNode = caret.node;
+      const text = textNode.nodeValue || '';
+      if (!text.length) return null;
+
+      let idx = caret.offset;
+      if (idx >= text.length) idx = text.length - 1;
+      if (idx < 0) return null;
+
+      if (!WORD_CHAR_RE.test(text[idx])) {
+        if (idx > 0 && WORD_CHAR_RE.test(text[idx - 1])) {
+          idx = idx - 1;
+        } else {
+          return null;
+        }
+      }
+
+      let wordStart = idx;
+      while (wordStart > 0 && WORD_CHAR_RE.test(text[wordStart - 1])) {
+        wordStart--;
+      }
+      let wordEnd = idx + 1;
+      while (wordEnd < text.length && WORD_CHAR_RE.test(text[wordEnd])) {
+        wordEnd++;
+      }
+
+      if (wordStart >= wordEnd) return null;
+
+      // Verify pointer is actually over the word's visual bounding box (prevents marking end-of-line when swiping empty margin)
+      const wordRange = document.createRange();
+      wordRange.setStart(textNode, wordStart);
+      wordRange.setEnd(textNode, wordEnd);
+      const rects = Array.from(wordRange.getClientRects());
+      const pad = 6;
+      const isInsideWord = rects.some(r =>
+        clientX >= r.left - pad &&
+        clientX <= r.right + pad &&
+        clientY >= r.top - pad &&
+        clientY <= r.bottom + pad
+      );
+      if (!isInsideWord) return null;
+
+      const existingMark = textNode.parentElement && textNode.parentElement.closest('mark.user-hl');
+      if (existingMark) {
+        if (colorsMatch(existingMark.style.backgroundColor, hexColor)) {
+          return null;
+        }
+        if (wordStart === 0 && wordEnd === text.length) {
+          existingMark.style.backgroundColor = hexColor;
+          return targetEl;
+        }
+      }
+
+      let targetTextNode = textNode;
+      if (wordEnd < targetTextNode.nodeValue.length) {
+        targetTextNode.splitText(wordEnd);
+      }
+      if (wordStart > 0) {
+        targetTextNode = targetTextNode.splitText(wordStart);
+      }
+
+      const mark = document.createElement('mark');
+      mark.className = 'user-hl';
+      mark.style.backgroundColor = hexColor;
+      targetTextNode.parentNode.insertBefore(mark, targetTextNode);
+      mark.appendChild(targetTextNode);
+
+      return targetEl;
+    }
 
     function toggleCardBrush(qId, hexColor) {
+      // If text is currently selected in this card, highlight that selection immediately
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed && sel.toString().trim()) {
+        const range = sel.getRangeAt(0);
+        const targetEl = getHighlightableTargetFromRange(range);
+        if (targetEl && targetEl.getAttribute('data-qid') === qId) {
+          applyRangeHighlight(range, hexColor);
+          try { sel.removeAllRanges(); } catch (e) {}
+          const popover = document.getElementById('hl-popover');
+          if (popover) popover.style.display = 'none';
+        }
+      }
+
       if (activeBrushColor[qId] === hexColor) {
         activeBrushColor[qId] = null;
       } else {
+        Object.keys(activeBrushColor).forEach(k => {
+          if (k !== qId && activeBrushColor[k]) {
+            activeBrushColor[k] = null;
+            updateSingleCard(k);
+          }
+        });
         activeBrushColor[qId] = hexColor;
+        try {
+          const s = window.getSelection();
+          if (s) s.removeAllRanges();
+        } catch (e) {}
+        const popover = document.getElementById('hl-popover');
+        if (popover) popover.style.display = 'none';
       }
       updateSingleCard(qId);
     }
@@ -7730,6 +8659,7 @@ simulado_saude_da_crianca_consolidado_cloud
 
     function persistTargetHighlight(targetEl, qId) {
       if (!targetEl || !qId) return;
+      targetEl.normalize();
       if (typeof state.highlights[qId] === 'string') {
         state.highlights[qId] = { stem: state.highlights[qId], options: {} };
       }
@@ -7757,6 +8687,8 @@ simulado_saude_da_crianca_consolidado_cloud
     }
 
     function handleMarkClick(event, qId) {
+      // When brush mode is active on this card, tapping/dragging paints words rather than erasing
+      if (activeBrushColor[qId] || activeWordBrush) return;
       if (event.target && event.target.tagName === 'MARK' && event.target.classList.contains('user-hl')) {
         event.stopPropagation();
         const mark = event.target;
@@ -7784,10 +8716,8 @@ simulado_saude_da_crianca_consolidado_cloud
       return targetStart;
     }
 
-    function applySelectionHighlight(hexColor) {
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-      const range = sel.getRangeAt(0);
+    function applyRangeHighlight(range, hexColor) {
+      if (!range || range.collapsed) return;
       const targetEl = getHighlightableTargetFromRange(range);
       if (!targetEl) return;
 
@@ -7799,7 +8729,7 @@ simulado_saude_da_crianca_consolidado_cloud
         NodeFilter.SHOW_TEXT,
         {
           acceptNode(node) {
-            if (!node.nodeValue || (!node.nodeValue.trim().length && !node.nodeValue.length)) {
+            if (!node.nodeValue || !node.nodeValue.length) {
               return NodeFilter.FILTER_REJECT;
             }
             try {
@@ -7850,15 +8780,20 @@ simulado_saude_da_crianca_consolidado_cloud
         }
       }
 
-      targetEl.normalize();
+      persistTargetHighlight(targetEl, qId);
+    }
+
+    function applySelectionHighlight(hexColor) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      applyRangeHighlight(range, hexColor);
       try {
         sel.removeAllRanges();
       } catch (e) {}
 
       const popover = document.getElementById('hl-popover');
       if (popover) popover.style.display = 'none';
-
-      persistTargetHighlight(targetEl, qId);
     }
 
     function removeHighlightsInSelection() {
@@ -7930,7 +8865,7 @@ simulado_saude_da_crianca_consolidado_cloud
     }
 
     function evaluateCurrentSelection() {
-      if (isPointerDown) return;
+      if (isPointerDown || activeWordBrush) return;
       const sel = window.getSelection();
       const popover = document.getElementById('hl-popover');
       if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !sel.toString().trim()) {
@@ -7947,7 +8882,7 @@ simulado_saude_da_crianca_consolidado_cloud
 
       const qId = targetEl.getAttribute('data-qid');
       if (qId && activeBrushColor[qId]) {
-        applySelectionHighlight(activeBrushColor[qId]);
+        if (popover) popover.style.display = 'none';
         return;
       }
 
@@ -7959,13 +8894,69 @@ simulado_saude_da_crianca_consolidado_cloud
       selectionDebounceTimer = setTimeout(evaluateCurrentSelection, delayMs);
     }
 
+    // Word-by-word direct painting when a brush color is active;
+    // Standard native text selection when no brush color is active.
     document.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.closest && e.target.closest('#hl-popover')) return;
       isPointerDown = true;
-    }, { passive: true });
+
+      const targetEl = e.target && e.target.closest ? e.target.closest('.q-stem, .opt-text') : null;
+      if (!targetEl) return;
+
+      const qId = targetEl.getAttribute('data-qid');
+      const brushHex = qId ? activeBrushColor[qId] : null;
+      if (!brushHex) return;
+
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      e.preventDefault();
+      activeWordBrush = {
+        qId,
+        color: brushHex,
+        dirtyTargets: new Set(),
+        painted: false
+      };
+
+      const paintedEl = paintWordAtPoint(e.clientX, e.clientY, qId, brushHex);
+      if (paintedEl) {
+        activeWordBrush.dirtyTargets.add(paintedEl);
+        activeWordBrush.painted = true;
+      }
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!activeWordBrush) return;
+      e.preventDefault();
+
+      const paintedEl = paintWordAtPoint(
+        e.clientX,
+        e.clientY,
+        activeWordBrush.qId,
+        activeWordBrush.color
+      );
+      if (paintedEl) {
+        activeWordBrush.dirtyTargets.add(paintedEl);
+        activeWordBrush.painted = true;
+      }
+    }, { passive: false });
+
+    function finalizeWordBrush() {
+      if (!activeWordBrush) return;
+      const brush = activeWordBrush;
+      brush.dirtyTargets.forEach(tEl => {
+        persistTargetHighlight(tEl, brush.qId);
+      });
+      setTimeout(() => {
+        activeWordBrush = null;
+      }, 30);
+    }
 
     document.addEventListener('pointerup', (e) => {
       isPointerDown = false;
+      if (activeWordBrush) {
+        finalizeWordBrush();
+        return;
+      }
       if (e.target && e.target.closest && e.target.closest('#hl-popover')) return;
       const delay = e.pointerType === 'touch' || e.pointerType === 'pen' ? 240 : 40;
       scheduleSelectionCheck(delay);
@@ -7973,6 +8964,9 @@ simulado_saude_da_crianca_consolidado_cloud
 
     document.addEventListener('pointercancel', () => {
       isPointerDown = false;
+      if (activeWordBrush) {
+        finalizeWordBrush();
+      }
     }, { passive: true });
 
     document.addEventListener('touchstart', (e) => {
@@ -7982,18 +8976,20 @@ simulado_saude_da_crianca_consolidado_cloud
 
     document.addEventListener('touchend', (e) => {
       isPointerDown = false;
+      if (activeWordBrush) return;
       if (e.target && e.target.closest && e.target.closest('#hl-popover')) return;
       scheduleSelectionCheck(260);
     }, { passive: true });
 
     document.addEventListener('mouseup', (e) => {
       isPointerDown = false;
+      if (activeWordBrush) return;
       if (e.target && e.target.closest && e.target.closest('#hl-popover')) return;
       scheduleSelectionCheck(40);
     });
 
     document.addEventListener('selectionchange', () => {
-      if (!isPointerDown) {
+      if (!isPointerDown && !activeWordBrush) {
         scheduleSelectionCheck(260);
       }
     });
@@ -8266,8 +9262,18 @@ simulado_saude_da_crianca_consolidado_cloud
       applyVisibilityFilters();
     }
 
-    function toggleShowAllAnswers() {
-      showAllAnswers = document.getElementById('chk-show-all').checked;
+    function toggleShowAllAnswers(forceVal) {
+      const chk = document.getElementById('chk-show-all');
+      if (typeof forceVal === 'boolean') {
+        showAllAnswers = forceVal;
+      } else if (document.activeElement === chk) {
+        showAllAnswers = chk.checked;
+      } else {
+        showAllAnswers = !showAllAnswers;
+      }
+      if (chk) chk.checked = showAllAnswers;
+      const topBtn = document.getElementById('btn-reveal-all-top');
+      if (topBtn) topBtn.classList.toggle('active-btn', showAllAnswers);
       renderAllQuestions();
     }
 
@@ -8371,6 +9377,7 @@ simulado_saude_da_crianca_consolidado_cloud
     updateCountsAndMap();
     updateTimerUI();
     loadCloudState();
+    openUserModal();
   </script>
 </body>
 </html>
