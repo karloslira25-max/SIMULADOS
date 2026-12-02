@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1758,7 +1757,9 @@
 
   <script>
     const QUIZ_ID = 'saude_da_crianca_reanimacao_2026_v1';
+    const HIGHLIGHTS_QUIZ_ID = QUIZ_ID + '__highlights';
     const PREV_QUIZ_ID = 'saude_da_crianca_sem_reanimacao_v1';
+    const MAX_SHEET_CELL_CHARS = 48000;
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_LocywuslEKkEyKyVcbp7KZ4rmo7fLmbjXjXj8dGA9NL3dgZSv9LY6mut-kbZDKgT/exec';
 
     function getScriptUrl() {
@@ -7737,8 +7738,38 @@
       txt.textContent = label;
     }
 
+    function getCoreProgressPayload() {
+      return {
+        answers: state.answers,
+        wrongHistory: state.wrongHistory,
+        favorites: state.favorites,
+        notes: state.notes,
+        elapsedSeconds: state.elapsedSeconds
+      };
+    }
+
+    async function postCloudBucket(url, targetQuizId, progressObj) {
+      const bodyStr = JSON.stringify({
+        userId: userId,
+        quizId: targetQuizId,
+        progress: progressObj
+      });
+      if (JSON.stringify(progressObj).length > MAX_SHEET_CELL_CHARS) {
+        return { status: 'skipped_size' };
+      }
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: bodyStr
+      });
+      return await res.json();
+    }
+
     let syncTimeout = null;
-    function saveState() {
+    let highlightsSyncTimeout = null;
+    let highlightsDirty = false;
+
+    function saveState(options = {}) {
       try {
         localStorage.setItem(storageKey(), JSON.stringify(state));
       } catch (e) {}
@@ -7749,20 +7780,24 @@
         return;
       }
 
+      if (options.syncHighlights) {
+        highlightsDirty = true;
+        clearTimeout(highlightsSyncTimeout);
+        highlightsSyncTimeout = setTimeout(async () => {
+          try {
+            const hRes = await postCloudBucket(url, HIGHLIGHTS_QUIZ_ID, { highlights: state.highlights });
+            if (hRes && (hRes.status === 'ok' || hRes.status === 'skipped_size')) {
+              highlightsDirty = false;
+            }
+          } catch (err) {}
+        }, 900);
+      }
+
       setSyncStatus('syncing', 'Sincronizando...');
       clearTimeout(syncTimeout);
       syncTimeout = setTimeout(async () => {
         try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              userId: userId,
-              quizId: QUIZ_ID,
-              progress: state
-            })
-          });
-          const data = await res.json();
+          const data = await postCloudBucket(url, QUIZ_ID, getCoreProgressPayload());
           if (data && data.status === 'ok') {
             setSyncStatus('', 'Nuvem ativa');
           } else {
@@ -7776,6 +7811,7 @@
 
     async function pushCurrentSave() {
       clearTimeout(syncTimeout);
+      clearTimeout(highlightsSyncTimeout);
       try {
         localStorage.setItem(storageKey(), JSON.stringify(state));
       } catch (e) {}
@@ -7793,16 +7829,16 @@
       setSyncStatus('syncing', 'Sincronizando...');
 
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            userId: userId,
-            quizId: QUIZ_ID,
-            progress: state
-          })
-        });
-        const data = await res.json();
+        const corePromise = postCloudBucket(url, QUIZ_ID, getCoreProgressPayload());
+        const shouldSyncHighlights = highlightsDirty || Object.keys(state.highlights || {}).length > 0;
+        const hlPromise = shouldSyncHighlights
+          ? postCloudBucket(url, HIGHLIGHTS_QUIZ_ID, { highlights: state.highlights })
+          : Promise.resolve({ status: 'ok' });
+
+        const [data, hlData] = await Promise.all([corePromise, hlPromise]);
+        if (hlData && (hlData.status === 'ok' || hlData.status === 'skipped_size')) {
+          highlightsDirty = false;
+        }
         if (data && data.status === 'ok') {
           setSyncStatus('', 'Nuvem ativa');
           if (lbl) lbl.textContent = 'Salve enviado';
@@ -7829,18 +7865,28 @@
       }
       setSyncStatus('syncing', 'Sincronizando...');
       try {
-        const res = await fetch(`${url}?userId=${encodeURIComponent(userId)}&quizId=${encodeURIComponent(QUIZ_ID)}`);
-        const data = await res.json();
-        if (data && data.status === 'ok' && data.progress) {
-          const p = data.progress;
-          state = {
-            answers: Object.assign({}, state.answers, p.answers || {}),
-            wrongHistory: Object.assign({}, state.wrongHistory, p.wrongHistory || {}),
-            favorites: Object.assign({}, state.favorites, p.favorites || {}),
-            notes: Object.assign({}, state.notes, p.notes || {}),
-            highlights: Object.assign({}, state.highlights, p.highlights || {}),
-            elapsedSeconds: Math.max(state.elapsedSeconds || 0, Number(p.elapsedSeconds || 0))
-          };
+        const [coreRes, hlRes] = await Promise.allSettled([
+          fetch(`${url}?userId=${encodeURIComponent(userId)}&quizId=${encodeURIComponent(QUIZ_ID)}`).then(r => r.json()),
+          fetch(`${url}?userId=${encodeURIComponent(userId)}&quizId=${encodeURIComponent(HIGHLIGHTS_QUIZ_ID)}`).then(r => r.json())
+        ]);
+
+        let updated = false;
+        if (coreRes.status === 'fulfilled' && coreRes.value && coreRes.value.status === 'ok' && coreRes.value.progress) {
+          const p = coreRes.value.progress;
+          state.answers = Object.assign({}, state.answers, p.answers || {});
+          state.wrongHistory = Object.assign({}, state.wrongHistory, p.wrongHistory || {});
+          state.favorites = Object.assign({}, state.favorites, p.favorites || {});
+          state.notes = Object.assign({}, state.notes, p.notes || {});
+          state.elapsedSeconds = Math.max(state.elapsedSeconds || 0, Number(p.elapsedSeconds || 0));
+          updated = true;
+        }
+
+        if (hlRes.status === 'fulfilled' && hlRes.value && hlRes.value.status === 'ok' && hlRes.value.progress && hlRes.value.progress.highlights) {
+          state.highlights = Object.assign({}, state.highlights, hlRes.value.progress.highlights || {});
+          updated = true;
+        }
+
+        if (updated) {
           localStorage.setItem(storageKey(), JSON.stringify(state));
           renderAllQuestions();
           updateCountsAndMap();
@@ -8066,7 +8112,7 @@
       examDraft = {};
       examSubmitted = false;
       eliminatedMap = {};
-      saveState();
+      saveState({ syncHighlights: true });
       renderAllQuestions();
       updateCountsAndMap();
       updateTimerUI();
@@ -8705,7 +8751,7 @@
     function clearCardHighlights(qId) {
       delete state.highlights[qId];
       updateSingleCard(qId);
-      saveState();
+      saveState({ syncHighlights: true });
     }
 
     function persistTargetHighlight(targetEl, qId) {
@@ -8724,7 +8770,7 @@
         if (!state.highlights[qId].options) state.highlights[qId].options = {};
         state.highlights[qId].options[optIdx] = targetEl.innerHTML;
       }
-      saveState();
+      saveState({ syncHighlights: true });
     }
 
     function unwrapMarkElement(markEl) {
@@ -9432,4 +9478,3 @@
   </script>
 </body>
 </html>
-Integrating cloud synchronization controls
