@@ -1496,6 +1496,10 @@
           <span id="user-label" class="mono">estudante</span>
           <span id="sync-status-text">Local</span>
         </button>
+        <button id="btn-push-save" class="icon-btn" style="padding: 3px 10px; font-size: 12px; border-radius: 999px;" onclick="pushCurrentSave()" title="Enviar o progresso atual para a nuvem agora">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span id="btn-push-save-label">Enviar salve</span>
+        </button>
       </div>
 
       <div class="mode-switch" role="group" aria-label="Modo de resolução">
@@ -7770,6 +7774,53 @@
       }, 700);
     }
 
+    async function pushCurrentSave() {
+      clearTimeout(syncTimeout);
+      try {
+        localStorage.setItem(storageKey(), JSON.stringify(state));
+      } catch (e) {}
+
+      const url = getScriptUrl();
+      if (!url) {
+        setSyncStatus('local', 'Local');
+        return;
+      }
+
+      const btn = document.getElementById('btn-push-save');
+      const lbl = document.getElementById('btn-push-save-label');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Enviando...';
+      setSyncStatus('syncing', 'Sincronizando...');
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            userId: userId,
+            quizId: QUIZ_ID,
+            progress: state
+          })
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          setSyncStatus('', 'Nuvem ativa');
+          if (lbl) lbl.textContent = 'Salve enviado';
+        } else {
+          setSyncStatus('local', 'Local');
+          if (lbl) lbl.textContent = 'Erro ao enviar';
+        }
+      } catch (err) {
+        setSyncStatus('local', 'Local');
+        if (lbl) lbl.textContent = 'Erro ao enviar';
+      } finally {
+        setTimeout(() => {
+          if (btn) btn.disabled = false;
+          if (lbl) lbl.textContent = 'Enviar salve';
+        }, 2000);
+      }
+    }
+
     async function loadCloudState() {
       const url = getScriptUrl();
       if (!url) {
@@ -9381,4 +9432,4 @@
   </script>
 </body>
 </html>
-Analisando
+Integrating cloud synchronization controls
