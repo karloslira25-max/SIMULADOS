@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "karlos-simulados",
+    "public": "_hosting",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
