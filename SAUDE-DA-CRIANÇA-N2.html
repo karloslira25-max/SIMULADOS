@@ -9476,5 +9476,22 @@
     loadCloudState();
     openUserModal();
   </script>
+  <script>
+// Cole no final do seu HTML externo de questões (antes de </body>):
+function enviarResultadoParaCoampli(acertos, total, especialidade, banca, ano) {
+  if (typeof window.coampliRegistrarResultado === 'function') {
+    window.coampliRegistrarResultado({ acertos, total, especialidade, banca, ano });
+  } else {
+    window.parent.postMessage({
+      type: 'COAMPLI_QUIZ_RESULT',
+      totalCorrect: Number(acertos),
+      totalAnswered: Number(total),
+      specialty: especialidade || 'Geral',
+      banca: banca || '',
+      year: ano || ''
+    }, '*');
+  }
+}
+</script>
 </body>
 </html>
