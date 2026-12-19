@@ -83,7 +83,9 @@ function injectCoampliBridge(dir) {
   }
 }
 
+injectCoampliBridge(OUT_DIR); // <--- ADICIONE ESTA LINHA AQUI( OUT_DIR ) ; // <--- ADICIONE ESTA LINHA AQUI   
 
+if (!fs.existsSync(path.join(OUT_DIR, 'index.html'))) { ( ! fs . existsSync ( path . join ( OUT_DIR , 'index.html' ) ) ) {  
 
 
 if (!fs.existsSync(path.join(OUT_DIR, 'index.html'))) {
