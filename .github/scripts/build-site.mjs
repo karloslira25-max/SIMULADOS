@@ -85,26 +85,6 @@ function injectCoampliBridge(dir) {
 
 injectCoampliBridge(OUT_DIR);const COAMPLI_SCRIPT_TAG = '<script src="https://conhecimentos-ampliados-aprimoracao.cloud.run/coampli-bridge.js" defer></script>';
 
-function injectCoampliBridge(dir) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      injectCoampliBridge(full);
-    } else if (entry.isFile() && /\.html?$/i.test(entry.name) && entry.name.toLowerCase() !== 'index.html') {
-      let html = fs.readFileSync(full, 'utf8');
-      if (html.includes('/coampli-bridge.js')) continue;
-      if (/<\/body>/i.test(html)) {
-        html = html.replace(/<\/body>/i, `  ${COAMPLI_SCRIPT_TAG}\n</body>`);
-      } else {
-        html += `\n${COAMPLI_SCRIPT_TAG}\n`;
-      }
-      fs.writeFileSync(full, html, 'utf8');
-    }
-  }
-}
-
-injectCoampliBridge(OUT_DIR);
-
 if (!fs.existsSync(path.join(OUT_DIR, 'index.html'))) {
   const pages = collectHtmlFiles(OUT_DIR);
   const cards = pages
