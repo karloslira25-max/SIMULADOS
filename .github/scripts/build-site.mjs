@@ -83,7 +83,8 @@ function injectCoampliBridge(dir) {
   }
 }
 
-injectCoampliBridge(OUT_DIR);const COAMPLI_SCRIPT_TAG = '<script src="https://conhecimentos-ampliados-aprimoracao.cloud.run/coampli-bridge.js" defer></script>';
+
+
 
 if (!fs.existsSync(path.join(OUT_DIR, 'index.html'))) {
   const pages = collectHtmlFiles(OUT_DIR);
